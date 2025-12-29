@@ -1,10 +1,9 @@
 import urllib.request, urllib.parse, urllib, urllib.error
 import json
 
-def get_token():
-    client_id = "fa4da50aed8148f394e3b12ec10d808f"
-    client_secret = "cc841d9c17394bf19bd72dbd5e30dd60"
+from spotify_client_codes import client_id, client_secret
 
+def get_token():
     url = "https://accounts.spotify.com/api/token"
     headers = {
         "Content-Type": "application/x-www-form-urlencoded" 

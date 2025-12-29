@@ -4,7 +4,7 @@ from PyInstaller.utils.hooks import collect_submodules
 from PyInstaller.utils.hooks import collect_all
 
 datas = []
-binaries = [('ffmpeg.exe', '.')]
+binaries = []
 hiddenimports = []
 datas += collect_data_files('pykakasi')
 datas += collect_data_files('ytmusicapi')

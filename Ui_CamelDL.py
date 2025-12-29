@@ -95,7 +95,8 @@ class Ui_CamelDL(object):
 "\n"
 "QPushButton:pressed {\n"
 "    background-color: rgba(255, 255, 255, 120);\n"
-"}")
+"}\n"
+"")
         self.downloads_button.setText("")
         icon3 = QtGui.QIcon()
         icon3.addPixmap(QtGui.QPixmap(":/img/images/download_icon.png"), QtGui.QIcon.Normal, QtGui.QIcon.Off)

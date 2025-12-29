@@ -1,26 +1,24 @@
 
 from PyQt5.QtWidgets import *
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap, QMovie
 from Ui_CamelDL import Ui_CamelDL
 from enum import Enum
 import requests
 from io import BytesIO
-from time import sleep
+import os
 
-import sys
 import re
 
 import threading
 import subprocess
 
 import search_songs
-from Downloader import DownloadItem, DownloadStatus
+
 
 NUMBER_OF_RESULTS = 5
 
-client_id = "fa4da50aed8148f394e3b12ec10d808f"
-client_secret = "cc841d9c17394bf19bd72dbd5e30dd60"
+from spotify_client_codes import client_id, client_secret
 
 
 #* CURRENT PROBLEMS *#
@@ -30,6 +28,18 @@ class Icon():
     LOADING = ":/img/images/sound_loading_animation.gif"
     COMPLETED = ":/img/images/download_completed.png"
     ERROR = ":/img/images/download_failed.png"
+
+class DownloadStatus(Enum):
+    LOADING = 0
+    COMPLETED = 1
+    ERROR = 2
+
+class DownloadItem():
+    def __init__(self, url, name="", status=DownloadStatus.LOADING):
+        self.url = url
+        self.name = name
+        self.status = status
+
 
 class CamelDL(QMainWindow, Ui_CamelDL):
     def __init__(self):
@@ -46,8 +56,8 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         self.window = QMainWindow()
         self.setupUi(self)
 
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setWindowFlags(Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground) #type: ignore
+        self.setWindowFlags(Qt.FramelessWindowHint) #type: ignore
 
         self.initialPosition = self.pos()
 
@@ -70,7 +80,7 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         self.show()
 
         def moveApp(event):
-            if event.buttons() == Qt.LeftButton:
+            if event.buttons() == Qt.LeftButton: #type: ignore
                 self.move(self.pos() + event.globalPos() - self.initialPosition)
                 self.initialPosition = event.globalPos()
                 event.accept()
@@ -78,7 +88,7 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         self.title_frame.mouseMoveEvent = moveApp
     
 
-    def mousePressEvent(self, event):
+    def mousePressEvent(self, event): #type: ignore
         self.initialPosition = event.globalPos()
 
 
@@ -91,10 +101,10 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         if query.startswith("https"):
             if (query.startswith("https://open.spotify.com/intl-es/album/") or
                 query.startswith("https://open.spotify.com/intl-es/track/")):
-                    self.download_url(query)
+                    self.download(DownloadItem(url=query, name=query))
             else:
                 self.loading_label.setText("Invalid url")
-                self.loading_icon.setIcon(QPixmap(Icon.ERROR))
+                self.loading_icon.setPixmap(QPixmap(Icon.ERROR))
             return
         
         self.reset_search_results()
@@ -206,6 +216,8 @@ class CamelDL(QMainWindow, Ui_CamelDL):
             return
         
         self.add_item_to_downloads_list(download_item)
+        self.downloads.show()
+        self.downloads_tab_visible = True
 
         self.loading_label.setText("Downloading Song / Album")
         self.loading_icon.setMovie(self.loading_anim)
@@ -214,13 +226,18 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         thread.start()
 
     def run_spotdl(self, download_item: DownloadItem, dir: str):
-        command = ["py", "-m", "spotdl", "download", download_item.url, "--output", dir + "/{album}/{title}"]
-        print(command)
+        command = ["py", "-m", "spotdl", "download", download_item.url, "--output", os.path.join(dir, "{album}", "{title}")]
         result = subprocess.run(command, capture_output=True, text=True)
 
-        print(f"Stdout: {result.stdout.strip()}")
-        print(f"Stderr: {result.stdout.strip()}")
-        self.on_download_finished(result.stdout.strip(), download_item)
+        stripped_stdout = result.stdout.strip().split("\n")
+        message = ""
+
+        for line in stripped_stdout[::-1]:
+            if self.is_final_line(line):
+                message = line.strip()
+                break
+
+        self.on_download_finished(message, download_item)
 
     def on_download_finished(self, message: str, download_item: DownloadItem):
         if "Downloaded" in message:
@@ -236,7 +253,7 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         self.update_downloads_tab()
 
     def is_final_line(self, line):
-        return re.search(r"(Message: 'Downloaded|Downloaded|Error|ERROR|Failed|unable to download|No results found|Track not found|Video unavailable|ConnectionError|TimeoutError|Postprocessing failed|duplicate|already exists)", line)
+        return re.search(r"(Message: 'Downloaded|Downloaded|Error|ERROR|Failed|unable to download|No results found|Track not found|Video unavailable|ConnectionError|TimeoutError|Postprocessing failed|duplicate|already exists|invalid|Invalid)", line)
     
     def toggle_downloads_visibility(self):
         if self.downloads_tab_visible:
