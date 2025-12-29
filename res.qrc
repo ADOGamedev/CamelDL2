@@ -1,0 +1,14 @@
+<RCC>
+  <qresource prefix="img">
+    <file>images/search_icon.png</file>
+    <file>images/download_completed.png</file>
+    <file>images/back_icon.png</file>
+    <file>images/download_failed.png</file>
+    <file>images/camelDL_ico.ico</file>
+    <file>images/sound_loading_animation.gif</file>
+    <file>images/download_icon.png</file>
+    <file>images/camelDL_logo.png</file>
+    <file>images/close_icon.png</file>
+    <file>images/minimize_icon.png</file>
+  </qresource>
+</RCC>
