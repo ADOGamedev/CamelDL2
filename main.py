@@ -100,7 +100,13 @@ class CamelDL(QMainWindow, Ui_CamelDL):
 
         if query.startswith("https"):
             if (query.startswith("https://open.spotify.com/intl-es/album/") or
-                query.startswith("https://open.spotify.com/intl-es/track/")):
+                query.startswith("https://open.spotify.com/intl-es/track/") or
+                query.startswith("https://open.spotify.com/intl-es/playlist/") or
+                query.startswith("https://open.spotify.com/intl-es/artist/") or
+                query.startswith("https://open.spotify.com/album/") or
+                query.startswith("https://open.spotify.com/track/") or
+                query.startswith("https://open.spotify.com/playlist/") or 
+                query.startswith("https://open.spotify.com/artist/")):
                     self.download(DownloadItem(url=query, name=query))
             else:
                 self.loading_label.setText("Invalid url")
