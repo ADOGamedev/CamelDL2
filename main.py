@@ -8,6 +8,9 @@ import requests
 from io import BytesIO
 import os
 
+from mutagen.easyid3 import EasyID3
+from mutagen.mp3 import MP3
+
 import re
 
 import threading
@@ -20,10 +23,6 @@ NUMBER_OF_RESULTS = 5
 
 from spotify_client_codes import client_id, client_secret
 
-
-#* CURRENT PROBLEMS *#
-#! When typing an url that has the sintax of a spotify url but is invalid, the code doesnt handle that and crashes
-
 class Icon():
     LOADING = ":/img/images/sound_loading_animation.gif"
     COMPLETED = ":/img/images/download_completed.png"
@@ -35,10 +34,16 @@ class DownloadStatus(Enum):
     ERROR = 2
 
 class DownloadItem():
-    def __init__(self, url, name="", status=DownloadStatus.LOADING):
+    def __init__(self, url, name="", album_name="", artist_name="", songs_list = [], status=DownloadStatus.LOADING):
         self.url = url
         self.name = name
+        self.album_name = album_name
+        self.artist_name = artist_name
         self.status = status
+        self.songs_list = songs_list
+
+        if album_name == "":
+            self.album_name = self.name
 
 
 class CamelDL(QMainWindow, Ui_CamelDL):
@@ -130,11 +135,36 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         for i in range(NUMBER_OF_RESULTS):
             if len(albums) > i:
                 self.display_album_data(i, albums)
-                album = DownloadItem(albums[i]["external_urls"]["spotify"], albums[i]["name"])
+
+                songs_list = []
+
+                for spotify_track in self.search_worker.get_album_tracks(albums[i]["id"]):
+                    songs_list.append(DownloadItem(
+                        url=spotify_track["external_urls"]["spotify"],
+                        name=spotify_track["name"],
+                        album_name=albums[i]["name"],
+                        artist_name=spotify_track["artists"][0]["name"]
+                    ))
+
+                album = DownloadItem(
+                    url=albums[i]["external_urls"]["spotify"],
+                    name=albums[i]["name"],
+                    artist_name=albums[i]["artists"][0]["name"],
+                    songs_list=songs_list
+                )
+
                 self.search_results["albums"].append(album)
 
             if len(songs) > i:
-                song = DownloadItem(songs[i]["external_urls"]["spotify"], songs[i]["name"])
+                song = DownloadItem(
+                    url=songs[i]["external_urls"]["spotify"],
+                    name=songs[i]["name"],
+                    album_name=songs[i]["album"]["name"],
+                    artist_name=songs[i]["album"]["artists"][0]["name"],
+                )
+
+                song.songs_list = song
+
                 self.display_song_data(i, songs)
                 self.search_results["songs"].append(song)
 
@@ -212,27 +242,33 @@ class CamelDL(QMainWindow, Ui_CamelDL):
                 getattr(self, f"download{i + 1}_status").setPixmap(QPixmap(Icon.ERROR))
 
     def download(self, download_item: DownloadItem):
-        dir = QFileDialog.getExistingDirectory(
+        self.dir = QFileDialog.getExistingDirectory(
             self,
             caption="Select your destination folder",
             directory=":\\"
         )
 
-        if not dir:
+        if not self.dir:
             return
         
         self.add_item_to_downloads_list(download_item)
         self.downloads.show()
         self.downloads_tab_visible = True
-
-        self.loading_label.setText("Downloading Song / Album")
-        self.loading_icon.setMovie(self.loading_anim)
         
-        thread = threading.Thread(target=self.run_spotdl, args=(download_item, dir))
-        thread.start()
+        for song_item in download_item.songs_list:
+            self.loading_label.setText("Downloading Song / Album")
+            self.loading_icon.setMovie(self.loading_anim)
+        
+            thread = threading.Thread(target=self.run_spotdl, args=(song_item, self.dir))
+            thread.start()
 
     def run_spotdl(self, download_item: DownloadItem, dir: str):
-        command = ["py", "-m", "spotdl", "download", download_item.url, "--output", os.path.join(dir, "{album}", "{title}")]
+        print("Download url: ", download_item.url)
+        command = [ "py", "-m", "spotify_dlp", download_item.url,
+                    "-i", client_id, "-s", client_secret, "-y",
+                    "-o", os.path.join(self.dir, download_item.album_name),
+                    "-f", "{title}", "-c", "mp3"]
+        
         result = subprocess.run(command, capture_output=True, text=True)
 
         stripped_stdout = result.stdout.strip().split("\n")
@@ -245,13 +281,22 @@ class CamelDL(QMainWindow, Ui_CamelDL):
 
         self.on_download_finished(message, download_item)
 
+        self.set_metadata_of_song(os.path.join(dir, download_item.album_name, download_item.name + ".mp3"), download_item)
+
     def on_download_finished(self, message: str, download_item: DownloadItem):
-        if "Downloaded" in message:
+        print(message)
+        if "downloaded" in message or "already exists" in message:
             download_item.status = DownloadStatus.COMPLETED
             self.loading_icon.setPixmap(QPixmap(Icon.COMPLETED))
             self.loading_label.setText(message)
         
         else:
+            if download_item.url != download_item.name:
+                download_item.url = download_item.name
+                thread = threading.Thread(target=self.run_spotdl, args=(download_item, self.dir))
+                thread.start()
+                return
+
             download_item.status = DownloadStatus.ERROR
             self.loading_icon.setPixmap(QPixmap(Icon.ERROR))
             self.loading_label.setText(message)
@@ -259,7 +304,7 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         self.update_downloads_tab()
 
     def is_final_line(self, line):
-        return re.search(r"(Message: 'Downloaded|Downloaded|Error|ERROR|Failed|unable to download|No results found|Track not found|Video unavailable|ConnectionError|TimeoutError|Postprocessing failed|duplicate|already exists|invalid|Invalid)", line)
+        return re.search(r"(successfully|downloaded|Message: 'Downloaded|Downloaded|Error|ERROR|Failed|unable to download|No results found|Track not found|Video unavailable|ConnectionError|TimeoutError|Postprocessing failed|duplicate|already exists|invalid|Invalid)", line)
     
     def toggle_downloads_visibility(self):
         if self.downloads_tab_visible:
@@ -268,5 +313,26 @@ class CamelDL(QMainWindow, Ui_CamelDL):
             self.downloads.show()
         
         self.downloads_tab_visible = not self.downloads_tab_visible
+    
+    def set_metadata_of_album(self, path_to_album: str, download_item: DownloadItem):
+        for song_file in os.listdir(path_to_album):
+            if song_file.lower().endswith(".mp3"):
+                path_to_song = os.path.join(path_to_album, song_file)
+                self.set_metadata_of_song(path_to_song, download_item)
+
+    def set_metadata_of_song(self, path_to_song: str, download_item: DownloadItem):
+        print(f"Updating metadata of: {path_to_song}")
+        if not os.path.exists(path_to_song):
+            return
+        
+        audio = MP3(path_to_song, ID3=EasyID3)
+        song_name = path_to_song.split("\\")[-1]
+        song_name = song_name.removesuffix(".mp3")
+
+        audio["title"] = song_name
+        audio["artist"] = download_item.artist_name
+        audio["album"] = download_item.album_name
+        audio.save()
+        print("¡Metadata updated!")
     
 

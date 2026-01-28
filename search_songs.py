@@ -35,3 +35,24 @@ class SearchWorker(QThread):
             return
 
         self.json_data = json.loads(data)
+    
+    def get_album_tracks(self, album_id: str) -> list:
+        access_token = request_token.get_token()
+
+        search_url = f"https://api.spotify.com/v1/albums/{album_id}"
+        headers = {
+            "Authorization": f"Bearer {access_token}"
+        }
+
+        try:
+            request = urllib.request.Request(search_url, headers=headers)
+            with urllib.request.urlopen(request) as response:
+                data = response.read().decode()
+                album_json_data = json.loads(data)
+
+                return album_json_data["tracks"]["items"]
+            
+        except Exception as e:
+            print(e)
+            return
+        
