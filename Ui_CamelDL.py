@@ -1185,7 +1185,7 @@ class Ui_CamelDL(object):
         self.song5_label.setText(_translate("CamelDL", "Album Vol.1"))
         self.song5_artist_label.setText(_translate("CamelDL", "Album Vol.1"))
         self.search_bar.setPlaceholderText(_translate("CamelDL", " Type the album or song to download or paste a url"))
-        self.label.setText(_translate("CamelDL", "Entering the URL will start the download immediately. The search will take a few seconds."))
+        self.label.setText(_translate("CamelDL", " The search will take a few seconds."))
 import res_rc
 
 

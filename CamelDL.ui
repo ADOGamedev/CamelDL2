@@ -2252,7 +2252,7 @@ background-color: rgb(25, 25, 25);
 color: rgb(118, 118, 118);</string>
      </property>
      <property name="text">
-      <string>Entering the URL will start the download immediately. The search will take a few seconds.</string>
+      <string> The search will take a few seconds.</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>
