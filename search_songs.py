@@ -19,7 +19,5 @@ class SearchWorker(QThread):
         songs = self.yt.search(query, filter="songs", limit=5)
         albums = self.yt.search(query, filter="albums", limit=5)
 
-        #print(json.dumps(songs, indent=2))
-
         self.search_results["songs"] = songs
         self.search_results["albums"] = albums

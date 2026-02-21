@@ -6,10 +6,10 @@ from Ui_CamelDL import Ui_CamelDL
 from enum import Enum
 import requests
 from io import BytesIO
+from mutagen.id3 import ID3
+from mutagen.id3._util import ID3NoHeaderError
+from mutagen.id3._frames import TIT2, TPE1, TALB, TRCK, APIC
 import os
-
-from mutagen.easyid3 import EasyID3
-from mutagen.mp3 import MP3
 
 import re
 
@@ -34,10 +34,12 @@ class DownloadStatus(Enum):
     ERROR = 2
 
 class DownloadItem():
-    def __init__(self, url, name="", status=DownloadStatus.LOADING):
+    def __init__(self, url, name="", album_cover="", album_name="", status=DownloadStatus.LOADING):
         self.url = url
         self.name = name
+        self.album_name = name if album_name == "" else album_name
         self.status = status
+        self.path_to_album_cover = album_cover
 
 
 class CamelDL(QMainWindow, Ui_CamelDL):
@@ -118,7 +120,8 @@ class CamelDL(QMainWindow, Ui_CamelDL):
                 url = f"https://music.youtube.com/playlist?list={albums[i]['playlistId']}"
                 album = DownloadItem(
                     url=url,
-                    name=albums[i]["title"]
+                    name=albums[i]["title"],
+                    album_cover=albums[i]["thumbnails"][-1]
                 )
 
                 self.search_results["albums"].append(album)
@@ -129,7 +132,9 @@ class CamelDL(QMainWindow, Ui_CamelDL):
                 url = f"https://music.youtube.com/watch?v={songs[i]['videoId']}"
                 song = DownloadItem(
                     url=url,
-                    name=songs[i]["title"]
+                    name=songs[i]["title"],
+                    album_cover=songs[i]["thumbnails"][-1],
+                    album_name=songs[i]["album"]["name"],
                 )
 
                 self.search_results["songs"].append(song)
@@ -217,6 +222,8 @@ class CamelDL(QMainWindow, Ui_CamelDL):
         if not self.dir:
             return
         
+        self.dir += "/" + download_item.album_name
+        
         self.add_item_to_downloads_list(download_item)
         self.downloads.show()
         self.downloads_tab_visible = True
@@ -229,18 +236,24 @@ class CamelDL(QMainWindow, Ui_CamelDL):
 
     def run_yt_dlp(self, download_item: DownloadItem, dir: str):
         command = [ "py", "-m", "yt_dlp", "-x",
-                    "--add-metadata", "--embed-thumbnail",
-                    "-o", dir + "/%(album)s/%(title)s.%(ext)s",
+                    "--add-metadata", 
+                    "-o", dir + "/%(title)s.%(ext)s",
                     "--audio-format", "mp3",
                     download_item.url]
 
+        print(" ".join(command))
+
         result = subprocess.run(command, capture_output=True, text=True)
+
+        if result.returncode == 0:
+            self.embed_cover_to_new_files(dir, download_item.path_to_album_cover)
 
         self.on_download_finished(result.returncode, download_item)
 
     def on_download_finished(self, returncode: int, download_item: DownloadItem):
         if returncode == 0:
             download_item.status = DownloadStatus.COMPLETED
+
             self.loading_icon.setPixmap(QPixmap(Icon.COMPLETED))
             self.loading_label.setText(f"Downloaded {download_item.name} successfully")
         
@@ -250,6 +263,44 @@ class CamelDL(QMainWindow, Ui_CamelDL):
             self.loading_label.setText(f'Downloaded "{download_item.name}" successfully')
         
         self.update_downloads_tab()
+
+    def embed_cover_to_new_files(self, dir: str, album_cover):
+        cover_url = album_cover["url"] if isinstance(album_cover, dict) else album_cover
+
+        try:
+            response = requests.get(cover_url)
+            cover_data = response.content
+            mime = "image/jpeg" if cover_url.lower().endswith((".jpg", ".jpeg")) or "jpeg" in response.headers.get("Content-Type", "") else "image/png"
+        except Exception as e:
+            print(f"Error downloading cover: {e}")
+            return
+
+        for root, _, files in os.walk(dir):
+            for file in files:
+                if not file.endswith(".mp3"):
+                    continue
+
+                filepath = os.path.join(root, file)
+
+                try:
+                    try:
+                        tags = ID3(filepath)
+                    except ID3NoHeaderError:
+                        tags = ID3()
+
+                    tags["APIC"] = APIC(
+                        encoding=3,
+                        mime=mime,
+                        type=3,
+                        desc="Cover",
+                        data=cover_data
+                    )
+
+                    tags.save(filepath, v2_version=3)
+                    print(f"Album cover added: {filepath}")
+
+                except Exception as e:
+                    print(f"Error in {filepath}: {e}")
 
     def toggle_downloads_visibility(self):
         if self.downloads_tab_visible:
