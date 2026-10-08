@@ -7,18 +7,17 @@ import re
 from ytmusicapi import YTMusic
 from music_classes import *
 
+from DownloadErrorManager import *
+
 
 class CamelDL:
     """This class allows you to search, download and do other stuff with the ultimate goal 
     of creating CamelDL app, for downloading any song consistently."""
 
     _ytmusic = YTMusic()
-    _max_yt_dlp_retries = 3
-
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
-        self.download_path = ""
 
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
@@ -46,20 +45,20 @@ class CamelDL:
         return [MusicType(ids[i], titles[i]) for i in range(len(search_results))] 
 
 
-    def download_url(self, url : str, path : str) -> None:
+    def download(self, music : Music, path : str) -> None:
         """Adds download to the ThreadPoolExecutor"""
 
-        self.download_path = path
-        self._executor.submit(self._execute_spotdl, url)
+        path += "/" + music.title + "/"
+        self._executor.submit(self._execute_spotdl, music.url, path)
         
 
-    def _execute_spotdl(self, url : str) -> None:
+    def _execute_spotdl(self, url : str, path : str) -> None:
         """Uses subprocess to run spotdl with the url and output to path"""
 
         process = subprocess.Popen(
             [
                 "spotdl", url,
-                "--output", self.download_path + "/{album}/{title}"
+                "--output", path + "{title}"
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -67,10 +66,10 @@ class CamelDL:
             bufsize=1
         )
 
-        self._read_spotdl_stdout(process)
+        self._read_spotdl_stdout(process, path)
 
 
-    def _read_spotdl_stdout(self, process : subprocess.Popen) -> None:
+    def _read_spotdl_stdout(self, process : subprocess.Popen, path : str) -> None:
         """Reads stdout and handles AudioProviderError if occurs"""
 
         handle_error = False
@@ -83,12 +82,10 @@ class CamelDL:
             if line:
                 print(line, end="")
 
-            # SpotDL provides the song url at the next line of the error.
-            # Thats why I've put this condicional first
             if handle_error and line.startswith("https://music.youtube.com/"):
                 handle_error = False
-                print(line)
-                self._handle_audio_provider_error(line)
+                error_manager = DownloadErrorManager(path)
+                error_manager.handle_audio_provider_error(line)
 
             if "AudioProviderError: YT-DLP download error" in line:
                 handle_error = True
@@ -96,76 +93,6 @@ class CamelDL:
             if process.poll() is not None:
                 break
         
-
-    def _handle_audio_provider_error(self, url : str) -> None:
-
-        file_name = self._execute_and_read_yt_dlp(url)
-        file_title = self.__remove_file_extension(file_name)
-        
-        self._convert_video_to_audio(file_name, file_title)
-
-
-    def _execute_and_read_yt_dlp(self, url : str, retries=0) -> str:
-        """Tries downloading the song video and returns the file name of that video"""
-
-        if retries > self._max_yt_dlp_retries:
-            return ""
-    
-        file_name = ""
-        
-        yt_dlp_process = self._execute_yt_dlp(url)
-
-        while True:
-            if yt_dlp_process.stdout is None:
-                continue
-
-            line = yt_dlp_process.stdout.readline()
-
-            if line:
-                if "ERROR" in line:
-                    return self._execute_and_read_yt_dlp(url, retries + 1)
-                
-                print(line, end="")
-                match = re.search(r'Merging formats into "(.*)"', line)
-                if match:
-                    file_name = match.group(1)
-
-            if yt_dlp_process.poll() is not None:
-                break
-        
-        # Removes the extension of the file name
-        return file_name
-    
-        
-    def _execute_yt_dlp(self, url : str) -> subprocess.Popen:
-        """Uses subprocess to execute yt-dlp"""
-
-        return subprocess.Popen([
-            "yt-dlp", url,
-            "-o", f"{self.download_path}/%(title)s.%(ext)s"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1
-        )
-
-
-    def _convert_video_to_audio(self, input_file : str, title : str) -> None:
-        """Uses subprocess to call ffmpeg and convert from video to audio"""
-
-        ffmpeg_process = subprocess.run([
-            "ffmpeg", "-y", "-i", input_file, f"{self.download_path}/{title}.mp3"
-        ])
-
-        if ffmpeg_process.returncode == 0:
-            os.remove(input_file)
-
-
-    def __remove_file_extension(self, file_name : str) -> str:
-        """Uses Path from pathlib to remove the file extension of a file name"""
-
-        return Path(file_name).stem
-
     
     def __get_ids(self, search_results, filter : SearchFilter) -> list[str]:
         """Returns a list with all the IDs in search results"""
