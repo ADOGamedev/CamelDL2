@@ -8,22 +8,7 @@ from ytmusicapi import YTMusic
 from music_classes import *
 
 from DownloadErrorManager import *
-
-
-class DownloadState:
-    def __init__(self, process : subprocess.Popen, title="", total_songs=0):
-        self.title = title
-        self.process = process
-        self.total_songs = total_songs
-        self.downloaded_songs = 0
-        self.downloaded = False
-        self.error = False
-
-    def increment_downloaded_songs(self) -> None:
-        self.downloaded_songs += 1
-
-        if self.downloaded_songs >= self.total_songs:
-            self.downloaded = True
+from DownloadStateManager import *
 
 
 class CamelDL:
@@ -31,10 +16,11 @@ class CamelDL:
     of creating CamelDL app, for downloading any song consistently."""
 
     _ytmusic = YTMusic()
+    _downloads : list[DownloadState] = []
+    _download_state_manager = DownloadStateManager()
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
-        self._downloads : list[DownloadState] = []
 
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
@@ -46,7 +32,7 @@ class CamelDL:
 
         results["songs"] = self.make_partial_search(query, "songs", limit)
         results["albums"] = self.make_partial_search(query, "albums", limit)
-
+    
         return results
 
 
@@ -58,9 +44,10 @@ class CamelDL:
         ids = self.__get_ids(search_results, filter)
         titles = self.__get_titles(search_results)
         albums = self.__get_album_names(search_results, filter)
+        track_counts = self.__get_track_counts(search_results, filter)
 
         MusicType = Album if filter == "albums" else Song
-        return [MusicType(ids[i], titles[i], albums[i]) for i in range(len(search_results))] 
+        return [MusicType(ids[i], titles[i], albums[i], track_counts[i]) for i in range(len(search_results))] 
 
 
     def download(self, music : Music, path : str) -> None:
@@ -85,7 +72,8 @@ class CamelDL:
             bufsize=1
         )
 
-        self._downloads.append(DownloadState(process, title=music.title))
+        download_state = DownloadState(process, title=music.title, track_count=music.track_count)
+        self._download_state_manager.add_download_state(download_state)
 
         self._read_spotdl_stdout(process, path)
 
@@ -99,38 +87,33 @@ class CamelDL:
                 continue
 
             line = process.stdout.readline()
-
-            self._manage_downloads(process)
+            self._download_state_manager.manage_downloads(process, line)
 
             if handle_error and line.startswith("https://music.youtube.com/"):
                 handle_error = False
-                error_manager = DownloadErrorManager(path)
-                error_manager.handle_audio_provider_error(line)
 
             if "AudioProviderError: YT-DLP download error" in line:
+                line_match = re.search(r"https://music\.youtube\.com/\S+", line)
+                if line_match:
+                    error_manager = self._handle_spotdl_error(path, line_match.group(0))
+                    self._download_state_manager.add_error_manager(error_manager, process)
+                    continue
+
                 handle_error = True
 
             if process.poll() is not None:
                 break
         
-        self._manage_downloads(process)
+        self._download_state_manager.manage_downloads(process, "")
 
 
-    def _manage_downloads(self, process : subprocess.Popen) -> None:
-        for download_state in self._downloads:
-            if download_state.process == process:
-                if process.returncode is None:
-                    continue 
+    def _handle_spotdl_error(self, path : str, url : str) -> DownloadErrorManager:
+        """Creates a DownloadErrorManager and handles the error. Returns the error manager"""
 
-                download_state.downloaded = True
-
-                if process.returncode == 0:
-                    print("Songs Downloaded successfully")
-
-                else:
-                    download_state.error = True
-                    print(f"Process termiated with error code {process.returncode}")
-
+        error_manager = DownloadErrorManager(path)
+        error_manager.handle_audio_provider_error(url)
+        return error_manager
+    
     
     def __get_ids(self, search_results, filter : SearchFilter) -> list[str]:
         """Returns a list with all the IDs in search results"""
@@ -146,9 +129,25 @@ class CamelDL:
         
 
     def __get_album_names(self, search_results, filter : SearchFilter) -> list[str]:
-        """Return a list with all the album names in search results"""
+        """Returns a list with all the album names in search results"""
 
         if filter == "albums":
             return [music["title"] for music in search_results]
         
         return [music["album"]["name"] for music in search_results]
+    
+    def __get_track_counts(self, search_results, filter : SearchFilter) -> list[int]:
+        """Returns a list with the track count of each music in the given search results"""
+
+        if filter == "songs":
+            return [1] * len(search_results)
+        
+        track_counts = []
+
+        for music in search_results:
+            id = music["browseId"]
+            album = self._ytmusic.get_album(id)
+
+            track_counts.append(len(album.get("tracks", [])))
+
+        return track_counts

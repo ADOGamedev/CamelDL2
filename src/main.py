@@ -14,10 +14,9 @@ from CamelDL import *
 def main() -> None:
     cameldl = CamelDL()
 
-    results = cameldl.make_full_search("The smiths")
+    results = cameldl.make_full_search("LaLaLand")
 
-    cameldl.download(results["albums"][15], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
-
+    cameldl.download(results["albums"][0], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
 
 if __name__ == "__main__":
     main()

@@ -6,6 +6,9 @@ from pathlib import Path
 class DownloadErrorManager():
     _MAX_YT_DLP_RETRIES = 3
 
+    completed = False
+    error = False
+
     def __init__(self, path : str) -> None:
         self._download_path = path
 
@@ -65,12 +68,20 @@ class DownloadErrorManager():
     def _convert_video_to_audio(self, input_file : str, title : str) -> None:
         """Uses subprocess to call ffmpeg and convert from video to audio"""
 
-        ffmpeg_process = subprocess.run([
-            "ffmpeg", "-y", "-i", input_file, f"{self._download_path + title}.mp3"
+        output_file = f"{self._download_path + title}.mp3"
+        ffmpeg_process = subprocess.Popen([
+            "ffmpeg", "-y", "-i", input_file, output_file
         ])
 
-        if ffmpeg_process.returncode == 0:
+        ffmpeg_process.wait()
+
+        if ffmpeg_process.returncode is not None:
+            self.completed = True
+
+        if ffmpeg_process.returncode == 0 and os.path.exists(output_file):
             os.remove(input_file)
+        else:
+            self.error = True
 
 
     def __remove_file_extension(self, file_name : str) -> str:
