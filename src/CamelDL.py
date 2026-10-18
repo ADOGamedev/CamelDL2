@@ -16,7 +16,7 @@ class CamelDL:
     of creating CamelDL app, for downloading any song consistently."""
 
     _ytmusic = YTMusic()
-    _downloads : list[DownloadState] = []
+    downloads : list[DownloadState] = []
     _download_state_manager = DownloadStateManager()
 
     def __init__(self, max_download_tasks=2):
@@ -89,6 +89,11 @@ class CamelDL:
             line = process.stdout.readline()
             self._download_state_manager.manage_downloads(process, line)
 
+            if line:
+                print(line)
+            
+            self.downloads = self._download_state_manager.downloads
+
             if handle_error and line.startswith("https://music.youtube.com/"):
                 handle_error = False
 
@@ -132,9 +137,9 @@ class CamelDL:
         """Returns a list with all the album names in search results"""
 
         if filter == "albums":
-            return [music["title"] for music in search_results]
+            return [re.sub(r'[<>:"/\\|?*]', "", music["title"]) for music in search_results]
         
-        return [music["album"]["name"] for music in search_results]
+        return [re.sub(r'[<>:"/\\|?*]', "", music["album"]["name"]) for music in search_results]
     
     def __get_track_counts(self, search_results, filter : SearchFilter) -> list[int]:
         """Returns a list with the track count of each music in the given search results"""

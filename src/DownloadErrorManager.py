@@ -26,6 +26,7 @@ class DownloadErrorManager():
         """Tries downloading the song video and returns the file name of that video"""
 
         if retries > self._MAX_YT_DLP_RETRIES:
+            self.error = True
             return ""
     
         file_name = ""

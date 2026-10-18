@@ -6,8 +6,8 @@ class DownloadState:
     """A struct which just stores variables. The functionatility is in DownloadStateManager"""
 
     downloaded_songs = 0
-    downloaded = False
-    error = False
+    finished = False
+    error_count = 0
 
     def __init__(self, process : subprocess.Popen, title="", track_count=0, error_manager : DownloadErrorManager=None):
         self.title = title
@@ -20,7 +20,7 @@ class DownloadState:
         self.downloaded_songs += 1
 
         if self.downloaded_songs >= self.track_count:
-            self.downloaded = True
+            self.finished = True
 
 
 class DownloadStateManager:
@@ -58,7 +58,7 @@ class DownloadStateManager:
         if error_manager is not None:
             if error_manager.completed:
                 if error_manager.error:
-                    download_state.error = True
+                    download_state.error_count += 1
                 else:
                     download_state.increment_downloaded_songs()
                 
@@ -71,6 +71,8 @@ class DownloadStateManager:
         if song_just_downloaded or song_already_downloaded:
             download_state.increment_downloaded_songs()
 
-        if process.returncode is not None and process.returncode != 0:
-            download_state.error = True
+        if process.returncode is not None:
+            download_state.finished = True
+            if process.returncode != 0:
+                download_state.error = True
     
