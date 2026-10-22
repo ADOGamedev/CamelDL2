@@ -24,7 +24,8 @@ class DownloadState:
 
 
 class DownloadStateManager:
-    
+    """A class which handles reading spotdl's output to determine the DownloadState's state"""
+
     downloads : list[DownloadState] = []
     error_managers : dict[subprocess.Popen : DownloadErrorManager] = {}
 
@@ -37,21 +38,16 @@ class DownloadStateManager:
 
 
     def manage_downloads(self, process : subprocess.Popen, line : str) -> None:
+        """For each DownloadState, updates its variables according to the new spotdl output"""
+
         for download_state in self.downloads:
             if download_state.process == process:
                 self._manage_download_state(download_state, line)
-            
-                if download_state.title != "La La Land (Original Motion Picture Soundtrack)":
-                    continue
-                print(line)
-                print(f"""Title: {download_state.title}
-                      Track count: {download_state.track_count}
-                      Downloaded songs: {download_state.downloaded_songs}
-                      Downloaded: {download_state.downloaded}
-                      Error: {download_state.error}\n-----------""")
 
 
     def _manage_download_state(self, download_state : DownloadState, line : str) -> None:
+        """PUpdates the download_state variables according to the new spotdl output"""
+
         process = download_state.process
 
         error_manager = self.error_managers.get(process, None)
@@ -73,6 +69,7 @@ class DownloadStateManager:
 
         if process.returncode is not None:
             download_state.finished = True
+
             if process.returncode != 0:
-                download_state.error = True
+                download_state.error_count += 1
     

@@ -6,3 +6,4 @@ src/__pycache__/
 .vscode/
 .pytest_cache/
 .env
+pytest.ini

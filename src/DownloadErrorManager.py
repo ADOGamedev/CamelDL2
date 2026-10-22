@@ -19,6 +19,10 @@ class DownloadErrorManager():
             file_name = self._execute_and_read_yt_dlp(url)
             file_title = self.__remove_file_extension(file_name)
             
+            if self.error:
+                self.completed = True
+                return 
+                
             self._convert_video_to_audio(file_name, file_title)
     
     

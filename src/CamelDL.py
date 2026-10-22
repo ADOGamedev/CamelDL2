@@ -90,21 +90,27 @@ class CamelDL:
             self._download_state_manager.manage_downloads(process, line)
 
             if line:
-                print(line)
+                print(line, end="")
             
             self.downloads = self._download_state_manager.downloads
 
+            error_url = ""
             if handle_error and line.startswith("https://music.youtube.com/"):
+                error_url = line.strip()
                 handle_error = False
 
             if "AudioProviderError: YT-DLP download error" in line:
                 line_match = re.search(r"https://music\.youtube\.com/\S+", line)
                 if line_match:
-                    error_manager = self._handle_spotdl_error(path, line_match.group(0))
-                    self._download_state_manager.add_error_manager(error_manager, process)
-                    continue
+                    error_url = line_match.group(0).strip()
+                else:
+                    handle_error = True
+            
+            if error_url != "":
+                error_manager = self._handle_spotdl_error(path, error_url)
+                self._download_state_manager.add_error_manager(error_manager, process)
+                continue
 
-                handle_error = True
 
             if process.poll() is not None:
                 break
@@ -139,7 +145,7 @@ class CamelDL:
         if filter == "albums":
             return [re.sub(r'[<>:"/\\|?*]', "", music["title"]) for music in search_results]
         
-        return [re.sub(r'[<>:"/\\|?*]', "", music["album"]["name"]) for music in search_results]
+        return [re.sub(r'[<>:"/\\|?*]', "", music.get("album")["name"]) for music in search_results]
     
     def __get_track_counts(self, search_results, filter : SearchFilter) -> list[int]:
         """Returns a list with the track count of each music in the given search results"""

@@ -11,6 +11,16 @@ from CamelDL import *
 
 
 def main() -> None:
+
+    ffmpeg_process = subprocess.Popen([
+        "ffmpeg", "-y", "-i", "i.webm", "a.mp3"
+    ])
+
+    ffmpeg_process.wait()
+
+    print(f"Return code: {ffmpeg_process.returncode}")
+    return
+
     cameldl = CamelDL()
 
     results = cameldl.make_full_search("Queen", limit=1)
