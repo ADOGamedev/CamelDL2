@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="images">
     <file>images/cameldl_logo.svg</file>
+    <file>images/download_icon.png</file>
     <file>images/back_icon.png</file>
     <file>images/camelDL_ico.ico</file>
     <file>images/camelDL_installer_icon.ico</file>
@@ -9,7 +10,6 @@
     <file>images/close_icon.png</file>
     <file>images/download_completed.png</file>
     <file>images/download_failed.png</file>
-    <file>images/download_icon.png</file>
     <file>images/installer_banner.png</file>
     <file>images/minimize_icon.png</file>
     <file>images/search_icon.png</file>
