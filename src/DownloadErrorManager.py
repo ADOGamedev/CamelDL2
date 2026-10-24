@@ -58,7 +58,7 @@ class DownloadErrorManager():
     
         
     def _execute_yt_dlp(self, url : str) -> subprocess.Popen:
-        """Uses subprocess to execute yt-dlp"""
+        """Uses subprocess to execute yt-dlp""" 
 
         return subprocess.Popen([
             "yt-dlp", url,

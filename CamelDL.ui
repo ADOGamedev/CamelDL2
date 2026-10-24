@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>852</width>
-    <height>738</height>
+    <width>873</width>
+    <height>607</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -139,7 +139,7 @@ background: #252535;
            <string/>
           </property>
           <property name="pixmap">
-           <pixmap resource="res.qrc">:/images/images/camelDL_logo.png</pixmap>
+           <pixmap resource="res.qrc">:/images/images/cameldl_logo.svg</pixmap>
           </property>
           <property name="scaledContents">
            <bool>true</bool>
@@ -296,7 +296,7 @@ background: #1a1a2a;
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>852</width>
+     <width>873</width>
      <height>27</height>
     </rect>
    </property>
