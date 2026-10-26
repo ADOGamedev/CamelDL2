@@ -1,0 +1,47 @@
+/* This is actually a QSS file, almost equal to a CSS but for Qt*/
+
+QMainWindow {
+    background-color: #222426;
+}
+
+QLineEdit {
+    font: 16px "MomoTrustDisplay";
+    border: 1px solid #dddddd;
+    border-radius: 25px;
+
+    background-color: #2a2d2f;
+    placeholder-text-color: #a9a9a9;
+    color: #efefef;
+
+    padding: 3px 20px 3px 20px;
+}
+
+QLineEdit:focus {
+    border: 2px solid #dddddd;
+
+    background-color: #323437;
+
+    padding: 3px 19px 3px 19px;
+}
+
+
+QToolButton {
+    border: 1px solid #dddddd;
+    border-radius: 15px;
+
+    background-color: #2f3235;
+}
+
+QToolButton:hover {
+    border: 2px solid #dddddd;
+    background-color: #414548;
+}
+
+QToolButton:pressed {
+    border: 1px solid #dddddd;
+    border-radius: 13px;
+
+    background-color: #2f3235;
+
+    margin: 2px 2px 2px 2px;
+}

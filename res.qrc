@@ -1,18 +1,19 @@
 <RCC>
-  <qresource prefix="images">
-    <file>images/cameldl_logo.svg</file>
-    <file>images/download_icon.png</file>
-    <file>images/back_icon.png</file>
-    <file>images/camelDL_ico.ico</file>
-    <file>images/camelDL_installer_icon.ico</file>
-    <file>images/camelDL_installer_icon.png</file>
-    <file>images/camelDL_logo.png</file>
-    <file>images/close_icon.png</file>
-    <file>images/download_completed.png</file>
-    <file>images/download_failed.png</file>
-    <file>images/installer_banner.png</file>
-    <file>images/minimize_icon.png</file>
-    <file>images/search_icon.png</file>
-    <file>images/sound_loading_animation.gif</file>
+  <qresource>
+    <file>res/images/cameldl_logo.svg</file>
+    <file>res/images/download_icon.png</file>
+    <file>res/images/back_icon.png</file>
+    <file>res/images/camelDL_ico.ico</file>
+    <file>res/images/camelDL_installer_icon.ico</file>
+    <file>res/images/camelDL_installer_icon.png</file>
+    <file>res/images/camelDL_logo.png</file>
+    <file>res/images/close_icon.png</file>
+    <file>res/images/download_completed.png</file>
+    <file>res/images/download_failed.png</file>
+    <file>res/images/installer_banner.png</file>
+    <file>res/images/minimize_icon.png</file>
+    <file>res/images/search_icon.png</file>
+    <file>res/images/sound_loading_animation.gif</file>
+    <file>res/fonts/MomoTrustDisplay-Regular.ttf</file>
   </qresource>
 </RCC>
