@@ -14,6 +14,7 @@
     <file>res/images/minimize_icon.png</file>
     <file>res/images/search_icon.png</file>
     <file>res/images/sound_loading_animation.gif</file>
+    <file>res/images/album_cover_placeholder.png</file>
     <file>res/fonts/MomoTrustDisplay-Regular.ttf</file>
   </qresource>
 </RCC>

@@ -102,7 +102,7 @@ background: #252535;
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="res.qrc">
+         <iconset>
           <normaloff>:/images/images/download_icon.png</normaloff>:/images/images/download_icon.png</iconset>
         </property>
         <property name="iconSize">
@@ -178,7 +178,7 @@ background: #252535;
            <string/>
           </property>
           <property name="pixmap">
-           <pixmap resource="res.qrc">:/images/images/cameldl_logo.svg</pixmap>
+           <pixmap>:/images/images/cameldl_logo.svg</pixmap>
           </property>
           <property name="scaledContents">
            <bool>true</bool>

@@ -4,6 +4,43 @@ QMainWindow {
     background-color: #222426;
 }
 
+QLabel {
+    font: 14px "MomoTrustDisplay";
+    color: #efefef
+}
+
+[class="secondary-label"] {
+    font: 12px "MomoTrustDisplay";
+    color: #c0c0c0
+}
+
+QProgressBar {
+    border-radius: 3px;
+    background-color: #6e6d6d
+}
+
+QProgressBar::chunk {
+    background-color: #addce0;
+    border-radius: 3px;
+}
+
+
+DownloadsStatesMenu {
+    background-color: #292a2b;
+    border: 2px solid #dddddd;
+    border-radius: 10px;
+    border-top-right-radius: 0px;
+}
+
+DownloadStateWidget {
+    background-color: #292a2b;
+    border: 2px solid #474849;
+    border-radius: 9px;
+
+    padding: 0px 3px 0px 3px;
+}
+
+
 QLineEdit {
     font: 16px "MomoTrustDisplay";
     border: 1px solid #dddddd;
@@ -27,7 +64,9 @@ QLineEdit:focus {
 
 QToolButton {
     border: 1px solid #dddddd;
-    border-radius: 15px;
+    border-radius: 13px;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
 
     background-color: #2f3235;
 }
@@ -35,13 +74,31 @@ QToolButton {
 QToolButton:hover {
     border: 2px solid #dddddd;
     background-color: #414548;
+
+    border-radius: 13px;
+    border-bottom-left-radius: 13px;
+    border-bottom-right-radius: 13px;
 }
 
 QToolButton:pressed {
     border: 1px solid #dddddd;
     border-radius: 13px;
+    border-bottom-left-radius: 13px;
+    border-bottom-right-radius: 13px;
 
     background-color: #2f3235;
 
     margin: 2px 2px 2px 2px;
+}
+
+QToolButton:checked {
+    border: 2px solid #dddddd;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+QToolButton:checked {
+    border: 2px solid #dddddd;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
 }
