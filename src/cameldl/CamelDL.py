@@ -5,10 +5,10 @@ import subprocess
 import re
 
 from ytmusicapi import YTMusic
-from music_classes import *
+from cameldl.music_classes import *
 
-from DownloadErrorManager import *
-from DownloadStateManager import *
+from cameldl.DownloadErrorManager import *
+from cameldl.DownloadStateManager import *
 
 
 class CamelDL:

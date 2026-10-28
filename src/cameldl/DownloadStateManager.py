@@ -1,7 +1,5 @@
-import re 
-
-from DownloadErrorManager import *
-from music_classes import Music
+from cameldl.DownloadErrorManager import *
+from cameldl.music_classes import Music
 
 class DownloadState:
     """A struct which just stores variables. The functionatility is in DownloadStateManager"""

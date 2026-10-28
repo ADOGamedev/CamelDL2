@@ -1,7 +1,7 @@
 import sys
 from PySide6.QtWidgets import QApplication, QMainWindow
 
-from CamelDL_UI import *
+from ui.CamelDL_UI import *
 
 
 if __name__ == "__main__":
