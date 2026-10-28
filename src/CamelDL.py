@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
-import os
-from pathlib import Path
+from typing import TYPE_CHECKING
+
 import subprocess
 import re
 
@@ -45,20 +45,26 @@ class CamelDL:
         titles = self.__get_titles(search_results)
         albums = self.__get_album_names(search_results, filter)
         track_counts = self.__get_track_counts(search_results, filter)
+        album_covers = self.__get_album_covers(search_results)
+        artists = self.__get_artists(search_results)
 
         MusicType = Album if filter == "albums" else Song
-        return [MusicType(ids[i], titles[i], albums[i], track_counts[i]) for i in range(len(search_results))] 
+        return [MusicType(ids[i], titles[i], albums[i], album_covers[i], artists[i], track_counts[i]) for i in range(len(search_results))] 
 
 
     def download(self, music : Music, path : str) -> None:
         """Adds download to the ThreadPoolExecutor"""
 
+        download_state = DownloadState(None, music=music)
+        self._download_state_manager.add_download_state(download_state)
+        self.downloads = self._download_state_manager.downloads
+
         path += "/" + music.album + "/"
-        self._executor.submit(self._execute_spotdl, music, path)
+        self._executor.submit(self._execute_spotdl, music, path, download_state)
 
         
 
-    def _execute_spotdl(self, music : Music, path : str) -> None:
+    def _execute_spotdl(self, music : Music, path : str, download_state : DownloadState) -> None:
         """Uses subprocess to run spotdl with the url and output to path"""
 
         process = subprocess.Popen(
@@ -72,8 +78,7 @@ class CamelDL:
             bufsize=1
         )
 
-        download_state = DownloadState(process, title=music.title, track_count=music.track_count)
-        self._download_state_manager.add_download_state(download_state)
+        download_state.process = process
 
         self._read_spotdl_stdout(process, path)
 
@@ -162,3 +167,23 @@ class CamelDL:
             track_counts.append(len(album.get("tracks", [])))
 
         return track_counts
+    
+    def __get_album_covers(self, search_results) -> list[str]:
+        album_covers = []
+
+        for music in search_results:
+            album_covers_list = music.get("thumbnails", [])
+
+            if len(album_covers_list) > 0:
+                album_covers.append(album_covers_list[0]["url"])
+
+        return album_covers
+
+    def __get_artists(self, search_results) -> list[list[str]]:
+        result = []
+        artists_lists = [music["artists"] for music in search_results]
+
+        for artists in artists_lists:
+            result.append([artist["name"] for artist in artists])
+
+        return result

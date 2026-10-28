@@ -1,3 +1,5 @@
+import requests
+
 from PySide6.QtCore import *
 from PySide6.QtGui import *
 from PySide6.QtWidgets import *
@@ -9,9 +11,11 @@ from CamelDL import *
 
 class DownloadStateWidget(QFrame):
     def __init__(self, style="", download_state=None) -> None:
-        self.download_state = download_state
-
         super().__init__()
+
+        self.download_state = download_state
+        self.timer = QTimer()
+        self.timer.timeout.connect(self._update_ui)
 
         main_h_layout = QHBoxLayout()
         main_h_layout.setSpacing(10)
@@ -26,27 +30,39 @@ class DownloadStateWidget(QFrame):
         progress_h_layout.setContentsMargins(0, 0, 0, 0)
 
         album_cover = QLabel()
-        album_cover.setPixmap(QPixmap(":/res/images/album_cover_placeholder.png"))
+        if download_state:
+            images_bytes = requests.get(download_state.music.album_cover).content
+            pixmap = QPixmap()
+            if pixmap.loadFromData(images_bytes):
+                album_cover.setPixmap(pixmap)
+        else:
+            album_cover.setPixmap(QPixmap(":/res/images/album_cover_placeholder.png"))
         album_cover.setScaledContents(True)
         album_cover.setFixedSize(50, 50)
 
-        title = QLabel("A Night at the Opera")
+        title = QLabel("Title")
+        if download_state:
+            title = QLabel(download_state.music.title)
         title.setStyleSheet(style)
-        artists = QLabel("Queen")
+        artists = QLabel("Artist")
+        if download_state:
+            artists = QLabel(", ".join(download_state.music.artists))
         artists.setProperty("class", "secondary-label")
         artists.setStyleSheet(style)
 
-        progress_bar = QProgressBar()
-        progress_bar.setStyleSheet(style)
-        progress_bar.setFixedHeight(6)
-        progress_bar.setValue(25)
-        progress_bar.setTextVisible(False)
-        progress_text = QLabel("4/16")
-        progress_text.setProperty("class", "secondary-label")
-        progress_text.setStyleSheet(style)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setStyleSheet(style)
+        self.progress_bar.setFixedHeight(6)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setTextVisible(False)
+        self.progress_text = QLabel("0/0")
+        self.progress_text.setProperty("class", "secondary-label")
+        self.progress_text.setStyleSheet(style)
+        self.progress_text.setMinimumWidth(30)
+        self.progress_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        progress_h_layout.addWidget(progress_bar)
-        progress_h_layout.addWidget(progress_text)
+        progress_h_layout.addWidget(self.progress_bar)
+        progress_h_layout.addWidget(self.progress_text)
         v_layout.addWidget(title)
         v_layout.addWidget(artists)
         v_layout.addSpacing(2)
@@ -54,27 +70,41 @@ class DownloadStateWidget(QFrame):
         main_h_layout.addWidget(album_cover)
         main_h_layout.addLayout(v_layout)
 
+        self._update_ui()
         self.setLayout(main_h_layout)
+    
+    def _update_ui(self) -> None:
+        self.timer.start(1000)
+
+        if self.download_state is None:
+            return
+
+        self.progress_text.setText(f"{self.download_state.downloaded_songs}/{self.download_state.music.track_count}")
+        self.progress_bar.setValue(100 * self.download_state.downloaded_songs / self.download_state.music.track_count)
 
 
 class DownloadsStatesMenu(QFrame):
     closed = Signal()
 
     def __init__(self, style="", parent=None) -> None:
+        self.custom_style = style
+
         super().__init__(parent, Qt.WindowType.Popup)
 
         self.setFixedWidth(300)
+        self.setMinimumHeight(20)
 
-        layout = QVBoxLayout()
-        layout.setSpacing(2)
-        layout.setContentsMargins(2, 2, 2, 2)
+        self.main_layout = QVBoxLayout()
+        self.main_layout.setSpacing(2)
+        self.main_layout.setContentsMargins(2, 2, 2, 2)
 
-        for i in range(6):
-            state = DownloadStateWidget(style)
-            layout.addWidget(state)
+        self.setLayout(self.main_layout)
 
-        self.setLayout(layout)
         
+    def add_download_state(self, download_state : DownloadState) -> None:
+        state = DownloadStateWidget(self.custom_style, download_state)
+        self.main_layout.addWidget(state)
+
 
     def hideEvent(self, event) -> None:
         self.closed.emit()
@@ -82,8 +112,6 @@ class DownloadsStatesMenu(QFrame):
 
         
 class CamelDL_App(QMainWindow):
-    """Main CamelDL app window"""
-
     cameldl = CamelDL()
 
     def __init__(self) -> None:
@@ -158,12 +186,12 @@ class CamelDL_App(QMainWindow):
 
     def _on_search_bar_return_pressed(self) -> None:
         results = self.cameldl.make_full_search(self.search_bar.text())
-
-        text = ""
-        for result in results["albums"]:
-            text += result.title + "\n"
-
-        self.setCentralWidget(QLabel(text))
+        self.cameldl.download(results["songs"][0], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
+        self.cameldl.download(results["songs"][1], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
+        self.cameldl.download(results["albums"][0], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
+        self.cameldl.download(results["albums"][1], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
+        for state in self.cameldl.downloads:
+            self.downloads_states_menu.add_download_state(state)
 
 
     def _get_style(self) -> str:

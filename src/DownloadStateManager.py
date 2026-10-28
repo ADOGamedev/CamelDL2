@@ -1,6 +1,7 @@
 import re 
 
 from DownloadErrorManager import *
+from music_classes import Music
 
 class DownloadState:
     """A struct which just stores variables. The functionatility is in DownloadStateManager"""
@@ -9,17 +10,16 @@ class DownloadState:
     finished = False
     error_count = 0
 
-    def __init__(self, process : subprocess.Popen, title="", track_count=0, error_manager : DownloadErrorManager=None):
-        self.title = title
+    def __init__(self, process : None|subprocess.Popen, music : Music, error_manager : None|DownloadErrorManager=None):
+        self.music = music
         self.process = process
-        self.track_count = track_count
         self.error_manager = error_manager
 
 
     def increment_downloaded_songs(self) -> None:
         self.downloaded_songs += 1
 
-        if self.downloaded_songs >= self.track_count:
+        if self.downloaded_songs >= self.music.track_count:
             self.finished = True
 
 
@@ -27,7 +27,7 @@ class DownloadStateManager:
     """A class which handles reading spotdl's output to determine the DownloadState's state"""
 
     downloads : list[DownloadState] = []
-    error_managers : dict[subprocess.Popen : DownloadErrorManager] = {}
+    error_managers : dict[subprocess.Popen, DownloadErrorManager] = {}
 
     def add_download_state(self, state : DownloadState) -> None:
         self.downloads.append(state)
@@ -46,9 +46,11 @@ class DownloadStateManager:
 
 
     def _manage_download_state(self, download_state : DownloadState, line : str) -> None:
-        """PUpdates the download_state variables according to the new spotdl output"""
+        """Updates the download_state variables according to the new spotdl output"""
 
         process = download_state.process
+        if process is None:
+            return
 
         error_manager = self.error_managers.get(process, None)
         if error_manager is not None:
@@ -66,7 +68,7 @@ class DownloadStateManager:
 
         if song_just_downloaded or song_already_downloaded:
             download_state.increment_downloaded_songs()
-
+        
         if process.returncode is not None:
             download_state.finished = True
 

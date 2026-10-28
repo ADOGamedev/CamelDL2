@@ -15,21 +15,14 @@ def main() -> None:
 
     results = cameldl.make_full_search("Bohemian Rhapsody", limit=1)
 
-    cameldl.download(results["songs"][0], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
+    #cameldl.download(results["songs"][0], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
 
-    all_finished = None
-    while all_finished is None or not all_finished:
-        if len(cameldl.downloads) <= 0:
-            continue
-
-        all_finished = True
-        time.sleep(1)
-        for download in cameldl.downloads:
-            if not download.finished:
-                all_finished = False
-
-    for download in cameldl.downloads:
-        print(f"Title: {download.title} | Finished: {download.finished} | Errors: {download.error_count}")
+    print(results["songs"][0].album_cover)
+    print(results["songs"][1].album_cover)
+    print(results["songs"][2].album_cover)
+    print(results["albums"][0].album_cover)
+    print(results["albums"][1].album_cover)
+    print(results["albums"][2].album_cover)
 
 
 if __name__ == "__main__":
