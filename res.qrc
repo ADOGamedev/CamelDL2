@@ -2,6 +2,8 @@
   <qresource>
     <file>res/images/cameldl_logo.svg</file>
     <file>res/images/download_icon.png</file>
+    <file>res/images/album_cover_placeholder.png</file>
+    <file>res/images/back_icon.png</file>
     <file>res/fonts/MomoTrustDisplay-Regular.ttf</file>
   </qresource>
 </RCC>

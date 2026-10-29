@@ -1,12 +1,20 @@
 /* This is actually a QSS file, almost equal to a CSS but for Qt*/
 
-QMainWindow {
+QMainWindow, ResultsPage, QScrollArea {
+    background-color: #222426;
+}
+
+[class="search-results-scroll-widget"] {
     background-color: #222426;
 }
 
 QLabel {
     font: 14px "MomoTrustDisplay";
     color: #efefef
+}
+
+[class="title"] {
+    font: 28px "MomoTrustDisplay";
 }
 
 [class="secondary-label"] {
@@ -40,6 +48,14 @@ DownloadStateWidget {
     padding: 0px 3px 0px 3px;
 }
 
+MusicWidget {
+    background-color: #292a2b;
+    border: 2px solid #a7a9ab;
+    border-radius: 9px;
+
+    padding: 0px 3px 0px 3px;
+}
+
 
 QLineEdit {
     font: 16px "MomoTrustDisplay";
@@ -62,16 +78,16 @@ QLineEdit:focus {
 }
 
 
-QToolButton {
+QToolButton, QPushButton {
     border: 1px solid #dddddd;
-    border-radius: 13px;
+    border-radius: 15px;
     border-bottom-left-radius: 15px;
     border-bottom-right-radius: 15px;
 
     background-color: #2f3235;
 }
 
-QToolButton:hover {
+QToolButton:hover, QPushButton:hover {
     border: 2px solid #dddddd;
     background-color: #414548;
 
@@ -80,7 +96,7 @@ QToolButton:hover {
     border-bottom-right-radius: 13px;
 }
 
-QToolButton:pressed {
+QToolButton:pressed, QPushButton:pressed {
     border: 1px solid #dddddd;
     border-radius: 13px;
     border-bottom-left-radius: 13px;
@@ -102,3 +118,36 @@ QToolButton:checked {
     border-bottom-left-radius: 0px;
     border-bottom-right-radius: 0px;
 }
+
+QScrollArea {
+    background-color: #222426;
+    border-top: 2px solid #a7a9ab;
+}
+
+QScrollArea QScrollBar {
+    background-color: #222426;
+}
+
+QScrollArea QScrollBar:handle {
+    background-color: #4b4c4d;
+    border: none;
+    border-radius: 7px;
+}
+
+QScrollArea QScrollBar:handle:hover {
+    background-color: #616263;
+}
+
+QScrollArea QScrollBar::up-arrow:vertical,
+QScrollArea QScrollBar::down-arrow:vertical,
+QScrollArea QScrollBar::sub-line:vertical,
+QScrollArea QScrollBar::add-line:vertical,
+QScrollArea QScrollBar::up-arrow:horizontal,
+QScrollArea QScrollBar::down-arrow:horizontal,
+QScrollArea QScrollBar::sub-line:horizontal,
+QScrollArea QScrollBar::add-line:horizontal {
+
+    background-color: #222426;
+    height: 0px;
+}
+
