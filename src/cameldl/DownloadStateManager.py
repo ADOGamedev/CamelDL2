@@ -19,6 +19,11 @@ class DownloadState:
 
         if self.downloaded_songs >= self.music.track_count:
             self.finished = True
+    
+    def set_finished(self, finished : bool) -> None:
+        self.finished = finished
+        if finished:
+            self.error_count = self.music.track_count - self.downloaded_songs
 
 
 class DownloadStateManager:

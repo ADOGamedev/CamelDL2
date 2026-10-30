@@ -9,7 +9,7 @@ SearchFilter = Literal[
 class Music:
     url = ""
     
-    def __init__(self, id="", title="", album="",  album_cover="", artists=[], track_count=0) -> None:
+    def __init__(self, id="", title="", album="",  album_cover="", artists=[], track_count=1) -> None:
         self.id = id
         self.title = title
         self.album = album

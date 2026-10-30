@@ -6,7 +6,7 @@ import ui.res_rc
 
 from cameldl.CamelDL import *
 from ui.DownloadState_UI import *
-from ui.SearchWorker import *
+from ui.Worker import *
 from ui.ResultsPage import *
 
 
@@ -58,7 +58,7 @@ class CamelDL_App(QMainWindow):
         cameldl_logo.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum))
 
         self.search_bar = QLineEdit()
-        self.search_bar.setPlaceholderText("Enter song, album or url")
+        self.search_bar.setPlaceholderText("Enter song or album")
         self.search_bar.setFixedHeight(50)
         self.search_bar.setMinimumWidth(200)
         self.search_bar.returnPressed.connect(self._on_search_bar_return_pressed)
@@ -121,7 +121,7 @@ class CamelDL_App(QMainWindow):
     def _on_search_bar_return_pressed(self) -> None:
         self.results_page.reset()
 
-        self.search_worker = SearchWorker(
+        self.search_worker = Worker(
             self.cameldl.make_full_search,
             self.search_bar.text()
         )
@@ -138,6 +138,15 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_download_music_pressed(self, music : Music) -> None:
+        self.selected_directory = self._exec_select_directory()
+        if not self.selected_directory:
+            return
+
+        download_state = self.cameldl.download(music, self.selected_directory)
+        self.downloads_states_menu.add_download_state(download_state)
+
+
+    def _exec_select_directory(self) -> None|str:
         file_dialog = QFileDialog(self)
         file_dialog.setStyleSheet(self.style_sheet)
         file_dialog.setFileMode(QFileDialog.Directory) # type: ignore
@@ -145,12 +154,9 @@ class CamelDL_App(QMainWindow):
         file_dialog.setOption(QFileDialog.DontUseNativeDialog, False) # type: ignore
         
         if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
-            self.selected_directory = file_dialog.selectedFiles()[0]
+            return file_dialog.selectedFiles()[0]
         else:
-            return
-        
-        download_state = self.cameldl.download(music, self.selected_directory)
-        self.downloads_states_menu.add_download_state(download_state)
+            return None
 
 
     def _get_style(self) -> str:

@@ -62,6 +62,7 @@ class DownloadErrorManager():
 
         return subprocess.Popen([
             "yt-dlp", url,
+            "--cookies-from-browser", "firefox",
             "-o", f"{self._download_path}/%(title)s.%(ext)s"],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

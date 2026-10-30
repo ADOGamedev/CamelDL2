@@ -17,6 +17,8 @@ class DownloadStateWidget(QFrame):
         self.timer = QTimer()
         self.timer.timeout.connect(self._update_ui)
 
+        self.setMinimumHeight(64)
+
         main_h_layout = QHBoxLayout()
         main_h_layout.setSpacing(10)
         main_h_layout.setContentsMargins(5, 5, 5, 5)
@@ -79,12 +81,19 @@ class DownloadStateWidget(QFrame):
         if self.download_state is None:
             return
 
-        self.progress_text.setText(f"{self.download_state.downloaded_songs}/{self.download_state.music.track_count}")
-        self.progress_bar.setValue(100 * self.download_state.downloaded_songs / self.download_state.music.track_count)
+        if self.download_state.music.track_count > 0:
+            self.progress_text.setText(f"{self.download_state.downloaded_songs}/{self.download_state.music.track_count}")
+            self.progress_bar.setValue(100 * self.download_state.downloaded_songs / self.download_state.music.track_count)
+        else:
+            self.progress_text.setText("Wait...")
+
+        if self.download_state.finished and self.download_state.error_count > 0:
+            self.progress_bar.setProperty("class", "progress-bar-error")
 
 
 class DownloadsStatesMenu(QFrame):
     closed = Signal()
+    _max_download_states = 11
 
     def __init__(self, style="", parent=None) -> None:
         self.custom_style = style
@@ -103,8 +112,19 @@ class DownloadsStatesMenu(QFrame):
         
     def add_download_state(self, download_state : DownloadState) -> None:
         state = DownloadStateWidget(self.custom_style, download_state)
-        self.main_layout.addWidget(state)
+        self.main_layout.insertWidget(0, state)  
 
+        total_download_states = self.main_layout.count()
+
+        if total_download_states > self._max_download_states:
+            item = self.main_layout.itemAt(total_download_states - 1)
+            if not item:
+                return
+
+            widget = item.widget()
+            if widget:
+                widget.setParent(None)
+        
 
     def hideEvent(self, event) -> None:
         self.closed.emit()

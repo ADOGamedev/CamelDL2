@@ -4,7 +4,7 @@ QMainWindow, ResultsPage, QScrollArea {
     background-color: #222426;
 }
 
-[class="search-results-scroll-widget"] {
+[class="scroll-widget"] {
     background-color: #222426;
 }
 
@@ -25,6 +25,10 @@ QLabel {
 QProgressBar {
     border-radius: 3px;
     background-color: #6e6d6d
+}
+
+[class="progress-bar-error"] {
+    background-color: #e06161
 }
 
 QProgressBar::chunk {
@@ -91,9 +95,9 @@ QToolButton:hover, QPushButton:hover {
     border: 2px solid #dddddd;
     background-color: #414548;
 
-    border-radius: 13px;
-    border-bottom-left-radius: 13px;
-    border-bottom-right-radius: 13px;
+    border-radius: 15px;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
 }
 
 QToolButton:pressed, QPushButton:pressed {
@@ -105,6 +109,15 @@ QToolButton:pressed, QPushButton:pressed {
     background-color: #2f3235;
 
     margin: 2px 2px 2px 2px;
+}
+
+QToolButton:disabled, QPushButton:disabled {
+    border: 1px solid #878585;
+    border-radius: 10px;
+
+    background-color: #2f3235;
+
+    margin: 3px 3px 3px 3px;
 }
 
 QToolButton:checked {
@@ -121,6 +134,9 @@ QToolButton:checked {
 
 QScrollArea {
     background-color: #222426;
+}
+
+[class = "results-page-scroll-area"] {
     border-top: 2px solid #a7a9ab;
 }
 
@@ -191,14 +207,13 @@ QFileDialog QTreeView {
 }
 
 QFileDialog QTreeView::item:selected {
-    background-color: #0d47a1;
-    border-radius: 8px;
+    background-color: #4a4b4d;
 }
 
 QFileDialog QPushButton {
     background-color: #2f3235;
-
     color: #ffffff;
+
     font: 12px "MomoTrustDisplay";
     padding: 3px 16px;
 
@@ -207,11 +222,15 @@ QFileDialog QPushButton {
 }
 
 QFileDialog QPushButton:hover {
-    background-color: #1565c0;
+    border: 2px solid #dddddd;
+    background-color: #414548;
+    border-radius: 12px;
 }
 
 QFileDialog QPushButton:pressed {
-    background-color: #0a3d91;
+    background-color: #2f3235;
+    color: #ffffff;
+    border-radius: 12px;
 }
 
 QFileDialog QHeaderView::section {

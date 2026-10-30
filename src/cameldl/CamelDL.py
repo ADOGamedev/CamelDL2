@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 import subprocess
 import re
+from urllib.parse import urlsplit, parse_qs
 
 from ytmusicapi import YTMusic
 from cameldl.music_classes import *
@@ -12,8 +13,8 @@ from cameldl.DownloadStateManager import *
 
 
 class CamelDL:
-    """This class allows you to search, download and do other stuff with the ultimate goal 
-    of creating CamelDL app, for downloading any song consistently."""
+    """This class allows you to search, download and do other stuff with songs/albums.
+    It uses spotdl, ytmusicapi, yt-dlp and ffmpeg for a reliable use"""
 
     _ytmusic = YTMusic()
     downloads : list[DownloadState] = []
@@ -40,16 +41,16 @@ class CamelDL:
         """Searches either albums or song and returns a list containing the results"""
 
         search_results = self._ytmusic.search(query, filter=filter, limit=limit)
+        search_results = search_results[:limit]
 
         ids = self.__get_ids(search_results, filter)
         titles = self.__get_titles(search_results)
         albums = self.__get_album_names(search_results, filter)
-        track_counts = self.__get_track_counts(search_results, filter)
         album_covers = self.__get_album_covers(search_results)
         artists = self.__get_artists(search_results)
 
         MusicType = Album if filter == "albums" else Song
-        return [MusicType(ids[i], titles[i], albums[i], album_covers[i], artists[i], track_counts[i]) for i in range(len(search_results))] 
+        return [MusicType(ids[i], titles[i], albums[i], album_covers[i], artists[i]) for i in range(len(search_results))] 
 
 
     def download(self, music : Music, path : str) -> DownloadState:
@@ -82,11 +83,15 @@ class CamelDL:
 
         download_state.process = process
 
-        self._read_spotdl_stdout(process, path)
+        self._read_spotdl_stdout(download_state, path)
 
 
-    def _read_spotdl_stdout(self, process : subprocess.Popen, path : str) -> None:
+    def _read_spotdl_stdout(self, download_state : DownloadState, path : str) -> None:
         """Reads stdout and handles AudioProviderError if occurs"""
+
+        process = download_state.process
+        if not process:
+            return
 
         handle_error = False
         while True:
@@ -95,10 +100,14 @@ class CamelDL:
 
             line = process.stdout.readline()
             self._download_state_manager.manage_downloads(process, line)
-
+            
             if line:
                 print(line, end="")
             
+            match = re.search(r"Found (\d+) songs in", line)
+            if match:
+                download_state.music.track_count = int(match.group(1))
+
             self.downloads = self._download_state_manager.downloads
 
             error_url = ""
@@ -153,23 +162,7 @@ class CamelDL:
             return [re.sub(r'[<>:"/\\|?*]', "", music["title"]) for music in search_results]
         
         return [re.sub(r'[<>:"/\\|?*]', "", music.get("album")["name"]) for music in search_results]
-    
-    def __get_track_counts(self, search_results, filter : SearchFilter) -> list[int]:
-        """Returns a list with the track count of each music in the given search results"""
 
-        if filter == "songs":
-            return [1] * len(search_results)
-        
-        track_counts = []
-
-        for music in search_results:
-            id = music["browseId"]
-            album = self._ytmusic.get_album(id)
-
-            track_counts.append(len(album.get("tracks", [])))
-
-        return track_counts
-    
     def __get_album_covers(self, search_results) -> list[str]:
         album_covers = []
 

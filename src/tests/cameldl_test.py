@@ -1,13 +1,9 @@
 import time
 
-from CamelDL import *
+from cameldl.CamelDL import *
 
-# Download a buch of songs
-# Check how many are then checking the actual files
-# Check how many songs the program thinks it downloaded
-# Check if it detected any error
 
-TOTAL_DOWNLOADS = 10
+TOTAL_DOWNLOADS = 20
 
 def test_cameldl() -> None:
     cameldl = CamelDL(max_download_tasks=3)
@@ -28,7 +24,7 @@ def test_cameldl() -> None:
                 all_finished = False
     
     for download in cameldl.downloads:
-        print(f"Title: {download.title}\n    Finished: {download.finished} ({download.downloaded_songs}/{download.track_count})\n    Errors: {download.error_count}")
+        print(f"Title: {download.music.title}\n    Finished: {download.finished} ({download.downloaded_songs}/{download.music.track_count})\n    Errors: {download.error_count}")
 
     assert all_finished
 

@@ -4,7 +4,7 @@ from PySide6.QtCore import *
 class WorkerSignals(QObject):
     finished = Signal(dict)
 
-class SearchWorker(QRunnable):
+class Worker(QRunnable):
     finished = Signal(dict)
     is_running = True
 
