@@ -6,8 +6,12 @@ from PySide6.QtWidgets import *
 
 import ui.res_rc
 
+from cameldl.music_classes import *
+
 
 class MusicWidget(QFrame):
+    download_music = Signal(Music)
+
     def __init__(self, style="", music=None) -> None:
         super().__init__()
 
@@ -51,6 +55,7 @@ class MusicWidget(QFrame):
         download_button.setIconSize(QSize(20, 20))
         download_button.setFixedSize(40, 40)
         download_button.setStyleSheet(style)
+        download_button.pressed.connect(self._on_download_button_pressed)
 
         v_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v_layout.addWidget(title)
@@ -61,3 +66,7 @@ class MusicWidget(QFrame):
         main_h_layout.addWidget(download_button)
 
         self.setLayout(main_h_layout)
+    
+    def _on_download_button_pressed(self) -> None:
+        if self.music:
+            self.download_music.emit(self.music)

@@ -151,3 +151,104 @@ QScrollArea QScrollBar::add-line:horizontal {
     height: 0px;
 }
 
+QFileDialog {
+    background-color: #222426;
+    font: "MomoTrustDisplay";
+}
+
+QFileDialog QWidget {
+    background-color: #222426;
+    color: #ffffff;
+    font: 12px "MomoTrustDisplay";
+}
+
+QFileDialog QLineEdit, QFileDialog QComboBox {
+    font: 13px "MomoTrustDisplay";
+    border: 1px solid #dddddd;
+    border-radius: 11px;
+
+    background-color: #2a2d2f;
+    placeholder-text-color: #a9a9a9;
+    color: #efefef;
+
+    padding: 1px 20px 1px 20px;
+}
+
+QFileDialog QComboBox::drop-down {
+    border: none;
+    width: 25px;
+    background-color: transparent;
+    border-radius: 11px;
+}
+
+QFileDialog QTreeView {
+    background-color: #2a2d2f;
+    color: #efefef;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+}
+
+QFileDialog QTreeView::item:selected {
+    background-color: #0d47a1;
+    border-radius: 8px;
+}
+
+QFileDialog QPushButton {
+    background-color: #2f3235;
+
+    color: #ffffff;
+    font: 12px "MomoTrustDisplay";
+    padding: 3px 16px;
+
+    border: 1px solid #dddddd;
+    border-radius: 12px;
+}
+
+QFileDialog QPushButton:hover {
+    background-color: #1565c0;
+}
+
+QFileDialog QPushButton:pressed {
+    background-color: #0a3d91;
+}
+
+QFileDialog QHeaderView::section {
+    background-color: #1a1d1f;
+    color: #ffffff;
+    font: 11px "MomoTrustDisplay";
+    padding: 2px 4px;
+}
+
+QFileDialog QToolBar {
+    background-color: #727579;
+    border: none;
+    border-bottom: 1px solid #5b5b5b;
+    spacing: 4px;
+    padding: 4px;
+}
+
+QFileDialog QToolButton {
+    background-color: #333536;
+    color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    padding: 2px 2px;
+}
+
+QFileDialog QToolButton:hover {
+    background-color: #434546;
+    color: #ffffff;
+    border: 2px solid #dddddd;
+    border-radius: 6px;
+    padding: 1px 1px;
+}
+
+QFileDialog QToolButton:pressed {
+    background-color: #333536;
+    color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    padding: 2px 2px;
+}

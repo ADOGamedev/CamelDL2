@@ -12,6 +12,7 @@ from ui.ResultsPage import *
 
 class CamelDL_App(QMainWindow):
     cameldl = CamelDL()
+    selected_directory = ""
 
     def __init__(self) -> None:
         super().__init__()
@@ -22,10 +23,11 @@ class CamelDL_App(QMainWindow):
 
         self.threadpool = QThreadPool()
 
-        style = self._get_style()
-        self.setStyleSheet(style)
+        self.style_sheet = self._get_style()
+        self.setStyleSheet(self.style_sheet)
 
-        self.results_page = ResultsPage(style)
+        self.results_page = ResultsPage(self.style_sheet)
+        self.results_page.download_music.connect(self._on_download_music_pressed)
 
         shortcut = QShortcut(self)
         shortcut.setKey("Esc")
@@ -33,21 +35,21 @@ class CamelDL_App(QMainWindow):
 
         downloads_button = QToolButton()
         downloads_button.setCheckable(True)
-        downloads_button.setStyleSheet(style)
+        downloads_button.setStyleSheet(self.style_sheet)
         downloads_button.setIcon(QPixmap(":/res/images/download_icon.png"))
         downloads_button.setIconSize(QSize(20, 20))
         downloads_button.setFixedSize(45, 45)
         downloads_button.clicked.connect(self._on_downloads_states_button_pressed)
 
         self.back_button = QToolButton()
-        self.back_button.setStyleSheet(style)
+        self.back_button.setStyleSheet(self.style_sheet)
         self.back_button.setIcon(QPixmap(":/res/images/back_icon.png"))
         self.back_button.setIconSize(QSize(20, 20))
         self.back_button.setFixedSize(45, 45)
         self.back_button.clicked.connect(self._on_back_button_pressed)
         self.back_button.hide()
 
-        self.downloads_states_menu = DownloadsStatesMenu(style, self)
+        self.downloads_states_menu = DownloadsStatesMenu(self.style_sheet, self)
         self.downloads_states_menu.closed.connect(lambda: downloads_button.setChecked(False))
 
         cameldl_logo = QLabel()
@@ -117,6 +119,8 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_search_bar_return_pressed(self) -> None:
+        self.results_page.reset()
+
         self.search_worker = SearchWorker(
             self.cameldl.make_full_search,
             self.search_bar.text()
@@ -131,6 +135,22 @@ class CamelDL_App(QMainWindow):
 
     def _on_search_finished(self, results : dict) -> None:
         self.results_page.set_results(results)
+
+
+    def _on_download_music_pressed(self, music : Music) -> None:
+        file_dialog = QFileDialog(self)
+        file_dialog.setStyleSheet(self.style_sheet)
+        file_dialog.setFileMode(QFileDialog.Directory) # type: ignore
+        file_dialog.setOption(QFileDialog.ShowDirsOnly, True) # type: ignore
+        file_dialog.setOption(QFileDialog.DontUseNativeDialog, False) # type: ignore
+        
+        if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
+            self.selected_directory = file_dialog.selectedFiles()[0]
+        else:
+            return
+        
+        download_state = self.cameldl.download(music, self.selected_directory)
+        self.downloads_states_menu.add_download_state(download_state)
 
 
     def _get_style(self) -> str:

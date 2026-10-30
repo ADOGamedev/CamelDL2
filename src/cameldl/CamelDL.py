@@ -52,7 +52,7 @@ class CamelDL:
         return [MusicType(ids[i], titles[i], albums[i], album_covers[i], artists[i], track_counts[i]) for i in range(len(search_results))] 
 
 
-    def download(self, music : Music, path : str) -> None:
+    def download(self, music : Music, path : str) -> DownloadState:
         """Adds download to the ThreadPoolExecutor"""
 
         download_state = DownloadState(None, music=music)
@@ -61,6 +61,8 @@ class CamelDL:
 
         path += "/" + music.album + "/"
         self._executor.submit(self._execute_spotdl, music, path, download_state)
+
+        return download_state
 
         
 
