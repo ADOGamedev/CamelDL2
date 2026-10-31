@@ -96,9 +96,9 @@ class DownloadsStatesMenu(QFrame):
     _max_download_states = 11
 
     def __init__(self, style="", parent=None) -> None:
-        self.custom_style = style
+        super().__init__(parent, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint | Qt.WindowType.NoDropShadowWindowHint)
 
-        super().__init__(parent, Qt.WindowType.Popup)
+        self.custom_style = style
 
         self.setFixedWidth(300)
         self.setMinimumHeight(20)
@@ -106,7 +106,7 @@ class DownloadsStatesMenu(QFrame):
         self.main_layout = QVBoxLayout()
         self.main_layout.setSpacing(2)
         self.main_layout.setContentsMargins(2, 2, 2, 2)
-
+        
         self.setLayout(self.main_layout)
 
         

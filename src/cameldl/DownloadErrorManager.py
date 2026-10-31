@@ -3,6 +3,10 @@ import subprocess
 import os
 from pathlib import Path
 
+from ytmusicapi import YTMusic
+
+from cameldl.tools import *
+
 class DownloadErrorManager():
     _MAX_YT_DLP_RETRIES = 3
 
@@ -14,16 +18,16 @@ class DownloadErrorManager():
 
 
     def handle_audio_provider_error(self, url : str) -> None:
-            """If spotdl fails downloading the songs, yt-dlp and ffmpeg work together to try it"""
-    
-            file_name = self._execute_and_read_yt_dlp(url)
-            file_title = self.__remove_file_extension(file_name)
+        """If spotdl fails downloading the songs, yt-dlp and ffmpeg work together to try it"""
+
+        file_name = self._execute_and_read_yt_dlp(url)
+        file_title = self.__remove_file_extension(file_name)
+        
+        if self.error:
+            self.completed = True
+            return 
             
-            if self.error:
-                self.completed = True
-                return 
-                
-            self._convert_video_to_audio(file_name, file_title)
+        self._convert_video_to_audio(file_name, file_title)
     
     
     def _execute_and_read_yt_dlp(self, url : str, retries=0) -> str:
@@ -60,23 +64,25 @@ class DownloadErrorManager():
     def _execute_yt_dlp(self, url : str) -> subprocess.Popen:
         """Uses subprocess to execute yt-dlp""" 
 
-        return subprocess.Popen([
-            "yt-dlp", url,
-            "--cookies-from-browser", "firefox",
-            "-o", f"{self._download_path}/%(title)s.%(ext)s"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1
-        )
+        format = f"{self._download_path}/%(title)s.%(ext)s"
+        if "watch?v=" in url:
+            title = self.__get_song_title_from_url(url)
+            clean_title = re.sub(r'[<>:"/\\|?*]', "", title)
+            format = f"{self._download_path}/{clean_title}.%(ext)s"
 
+        return run_tool([
+            yt_dlp, url,
+            "--ffmpeg-location", ffmpeg,
+            "-o", format
+        ])
 
+    
     def _convert_video_to_audio(self, input_file : str, title : str) -> None:
         """Uses subprocess to call ffmpeg and convert from video to audio"""
 
         output_file = f"{self._download_path + title}.mp3"
-        ffmpeg_process = subprocess.Popen([
-            "ffmpeg", "-y", "-i", input_file, output_file
+        ffmpeg_process = run_tool([
+            ffmpeg, "-y", "-i", input_file, output_file
         ])
 
         ffmpeg_process.wait()
@@ -89,6 +95,16 @@ class DownloadErrorManager():
         else:
             self.error = True
 
+    
+    def __get_song_title_from_url(self, url : str) -> str:
+        id = url.split("=")[1].split("&")[0]
+
+        song_data = YTMusic().get_song(id)
+        title = song_data.get("title") or song_data.get("videoDetails", {}).get(
+            "title", ""
+        )
+
+        return title
 
     def __remove_file_extension(self, file_name : str) -> str:
         """Uses Path from pathlib to remove the file extension of a file name"""

@@ -9,16 +9,16 @@ QMainWindow, ResultsPage, QScrollArea {
 }
 
 QLabel {
-    font: 14px "MomoTrustDisplay";
+    font: 14px "Momo Trust Display";
     color: #efefef
 }
 
 [class="title"] {
-    font: 28px "MomoTrustDisplay";
+    font: 28px "Momo Trust Display";
 }
 
 [class="secondary-label"] {
-    font: 12px "MomoTrustDisplay";
+    font: 12px "Momo Trust Display";
     color: #c0c0c0
 }
 
@@ -38,7 +38,7 @@ QProgressBar::chunk {
 
 
 DownloadsStatesMenu {
-    background-color: #292a2b;
+    background-color: #222426;
     border: 2px solid #dddddd;
     border-radius: 10px;
     border-top-right-radius: 0px;
@@ -62,7 +62,7 @@ MusicWidget {
 
 
 QLineEdit {
-    font: 16px "MomoTrustDisplay";
+    font: 16px "Momo Trust Display";
     border: 1px solid #dddddd;
     border-radius: 25px;
 
@@ -140,46 +140,74 @@ QScrollArea {
     border-top: 2px solid #a7a9ab;
 }
 
-QScrollArea QScrollBar {
+QScrollBar:vertical {
+    width: 14px;
     background-color: #222426;
+    border: none;
+    border-radius: 7px;
+    margin: 0px;
 }
 
-QScrollArea QScrollBar:handle {
-    background-color: #4b4c4d;
+QScrollBar:horizontal {
+    height: 14px;
+    background-color: #222426;
+    border: none;
+    border-radius: 7px;
+    margin: 0px;
+}
+
+QScrollBar::groove:vertical {
+    background-color: #222426;
     border: none;
     border-radius: 7px;
 }
 
-QScrollArea QScrollBar:handle:hover {
+QScrollBar::groove:horizontal {
+    background-color: #222426;
+    border: none;
+    border-radius: 7px;
+}
+
+QScrollBar::handle:vertical,
+QScrollBar::handle:horizontal {
+    background-color: #4b4c4d;
+    border: none;
+    border-radius: 7px;
+    min-height: 24px;
+    min-width: 24px;
+}
+
+QScrollBar::handle:vertical:hover,
+QScrollBar::handle:horizontal:hover {
     background-color: #616263;
 }
 
-QScrollArea QScrollBar::up-arrow:vertical,
-QScrollArea QScrollBar::down-arrow:vertical,
-QScrollArea QScrollBar::sub-line:vertical,
-QScrollArea QScrollBar::add-line:vertical,
-QScrollArea QScrollBar::up-arrow:horizontal,
-QScrollArea QScrollBar::down-arrow:horizontal,
-QScrollArea QScrollBar::sub-line:horizontal,
-QScrollArea QScrollBar::add-line:horizontal {
-
-    background-color: #222426;
+QScrollBar::add-line,
+QScrollBar::sub-line {
+    width: 0px;
     height: 0px;
+    border: none;
+}
+
+QScrollBar::add-page,
+QScrollBar::sub-page {
+    background-color: #222426;
+    border: none;
 }
 
 QFileDialog {
     background-color: #222426;
-    font: "MomoTrustDisplay";
+    font: "Momo Trust Display";
 }
 
 QFileDialog QWidget {
     background-color: #222426;
     color: #ffffff;
-    font: 12px "MomoTrustDisplay";
+    font: 12px "Momo Trust Display";
 }
 
 QFileDialog QLineEdit, QFileDialog QComboBox {
-    font: 13px "MomoTrustDisplay";
+    font: 13px "Momo Trust Display";
     border: 1px solid #dddddd;
     border-radius: 11px;
 
@@ -214,7 +242,7 @@ QFileDialog QPushButton {
     background-color: #2f3235;
     color: #ffffff;
 
-    font: 12px "MomoTrustDisplay";
+    font: 12px "Momo Trust Display";
     padding: 3px 16px;
 
     border: 1px solid #dddddd;
@@ -236,7 +264,7 @@ QFileDialog QPushButton:pressed {
 QFileDialog QHeaderView::section {
     background-color: #1a1d1f;
     color: #ffffff;
-    font: 11px "MomoTrustDisplay";
+    font: 11px "Momo Trust Display";
     padding: 2px 4px;
 }
 

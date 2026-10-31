@@ -10,6 +10,7 @@ from cameldl.music_classes import *
 
 from cameldl.DownloadErrorManager import *
 from cameldl.DownloadStateManager import *
+from cameldl.tools import *
 
 
 class CamelDL:
@@ -70,16 +71,12 @@ class CamelDL:
     def _execute_spotdl(self, music : Music, path : str, download_state : DownloadState) -> None:
         """Uses subprocess to run spotdl with the url and output to path"""
 
-        process = subprocess.Popen(
-            [
-                "spotdl", music.url,
-                "--output", path + "{title}"
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1
-        )
+        process = run_tool([
+            spotdl, music.url,
+            "--preload",
+            "--ffmpeg", ffmpeg,
+            "--output", path + "{title}"
+        ])
 
         download_state.process = process
 
@@ -103,7 +100,7 @@ class CamelDL:
             
             if line:
                 print(line, end="")
-            
+
             match = re.search(r"Found (\d+) songs in", line)
             if match:
                 download_state.music.track_count = int(match.group(1))

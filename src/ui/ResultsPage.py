@@ -73,17 +73,26 @@ class ResultsPage(QFrame):
         albums = results.get("albums", [])
         songs = results.get("songs", [])
 
-        if len(albums) <= 0:
-            self._add_no_results_label(self.albums_v_layout, "albums")
+        row_count = max(len(albums), len(songs))
 
-        if len(songs) <= 0:
+        if row_count <= 0:
+            self._add_no_results_label(self.albums_v_layout, "albums")
             self._add_no_results_label(self.songs_v_layout, "songs")
 
-        for album in albums:
-            self._add_music_widget(self.albums_v_layout, album)
-        
-        for song in songs:
-            self._add_music_widget(self.songs_v_layout, song)
+            self.albums_v_layout.addStretch()
+            self.songs_v_layout.addStretch()
+            return
+
+        for i in range(row_count):
+            if i < len(albums):
+                self._add_music_widget(self.albums_v_layout, albums[i])
+            else:
+                self._add_empty_widget(self.albums_v_layout)
+
+            if i < len(songs):
+                self._add_music_widget(self.songs_v_layout, songs[i])
+            else:
+                self._add_empty_widget(self.songs_v_layout)
         
         self.albums_v_layout.addStretch()
         self.songs_v_layout.addStretch()
@@ -134,6 +143,11 @@ class ResultsPage(QFrame):
         music_widget.setFixedHeight(64)
         music_widget.download_music.connect(lambda: self.download_music.emit(music))
         layout.addWidget(music_widget)
+
+    def _add_empty_widget(self, layout : QLayout) -> None:
+        empty_widget = QWidget()
+        empty_widget.setFixedHeight(64)
+        layout.addWidget(empty_widget)
 
 
     def _delete_layout_children(self, layout : QLayout) -> None:

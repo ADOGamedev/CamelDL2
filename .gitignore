@@ -7,3 +7,7 @@ src/__pycache__/
 .pytest_cache/
 .env
 pytest.ini
+
+dist/
+build/
+bin/

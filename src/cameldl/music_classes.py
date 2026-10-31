@@ -18,7 +18,7 @@ class Music:
         self.track_count = track_count
 
 class Song(Music):
-    def __init__(self, yt_id="", title="", album="",  album_cover="", artists=[], track_count=0) -> None:
+    def __init__(self, yt_id="", title="", album="",  album_cover="", artists=[], track_count=1) -> None:
         super().__init__(yt_id, title, album, album_cover, artists, track_count)
         self.url = f"https://music.youtube.com/watch?v={self.id}"
 

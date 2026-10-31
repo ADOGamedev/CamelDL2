@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from PySide6.QtCore import *
 from PySide6.QtGui import *
 from PySide6.QtWidgets import *
@@ -53,7 +55,14 @@ class CamelDL_App(QMainWindow):
         self.downloads_states_menu.closed.connect(lambda: downloads_button.setChecked(False))
 
         cameldl_logo = QLabel()
-        cameldl_logo.setPixmap(QPixmap(":/res/images/cameldl_logo.svg"))
+
+        pixmap = QPixmap(":/res/images/cameldl_logo.png")
+        cameldl_logo.setPixmap(pixmap.scaled(
+            400, 300,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        ))
+
         cameldl_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         cameldl_logo.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum))
 
@@ -160,5 +169,6 @@ class CamelDL_App(QMainWindow):
 
 
     def _get_style(self) -> str:
-        with open("src/ui/style.css", "r", encoding="utf-8") as f:
+        style_path = Path(__file__).resolve().parent / "style.css"
+        with open(style_path, "r", encoding="utf-8") as f:
             return f.read()
