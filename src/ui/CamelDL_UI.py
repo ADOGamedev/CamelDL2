@@ -20,6 +20,7 @@ class CamelDL_App(QMainWindow):
         super().__init__()
 
         self.setWindowTitle("CamelDL")
+        self.resize(1000, 700)
 
         QFontDatabase.addApplicationFont(":/res/fonts/MomoTrustDisplay-Regular.ttf")
 

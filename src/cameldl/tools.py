@@ -1,9 +1,14 @@
 import os
+import io
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+
+creation_flags = 0
+if sys.platform == "win32":
+    creation_flags = subprocess.CREATE_NO_WINDOW
 
 def bundled_bin(name : str) -> str:
     base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
@@ -21,6 +26,7 @@ def bundled_bin(name : str) -> str:
 
 def run_tool(args : list[str]) -> subprocess.Popen:
     env = os.environ.copy()
+
     for variable in (
         "LD_LIBRARY_PATH",
         "LD_PRELOAD",
@@ -31,6 +37,7 @@ def run_tool(args : list[str]) -> subprocess.Popen:
 
     return subprocess.Popen(
         args,
+        creationflags=creation_flags,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         env=env,

@@ -1,7 +1,7 @@
 <RCC>
   <qresource>
-    <file>res/images/cameldl_logo.svg</file>
     <file>res/images/cameldl_logo.png</file>
+    <file>res/images/cameldl_icon.ico</file>
     <file>res/images/download_icon.png</file>
     <file>res/images/download_icon_disabled.png</file>
     <file>res/images/album_cover_placeholder.png</file>

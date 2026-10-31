@@ -14,6 +14,7 @@ class DownloadStateWidget(QFrame):
         super().__init__()
 
         self.download_state = download_state
+        self.style_sheet = style
         self.timer = QTimer()
         self.timer.timeout.connect(self._update_ui)
 
@@ -89,6 +90,7 @@ class DownloadStateWidget(QFrame):
 
         if self.download_state.finished and self.download_state.error_count > 0:
             self.progress_bar.setProperty("class", "progress-bar-error")
+            self.progress_bar.setStyleSheet(self.style_sheet)
 
 
 class DownloadsStatesMenu(QFrame):

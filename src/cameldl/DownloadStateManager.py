@@ -58,23 +58,18 @@ class DownloadStateManager:
         error_manager = self.error_managers.get(process, None)
         if error_manager is not None:
             if error_manager.completed:
-                if error_manager.error:
-                    download_state.error_count += 1
-                else:
+                if not error_manager.error:
                     download_state.increment_downloaded_songs()
                 
                 del self.error_managers[process]
                 del error_manager
 
-        song_just_downloaded = line.startswith("Downloaded")
-        song_already_downloaded = line.startswith("Skipping") and "(file already exists) (duplicate)" in line
+        song_just_downloaded = line.startswith("Downloaded") or line.startswith("Message: 'Downloaded")
+        song_already_downloaded = line.startswith("Skipping") and "(file already exists)" in line
 
         if song_just_downloaded or song_already_downloaded:
             download_state.increment_downloaded_songs()
         
         if process.returncode is not None:
-            download_state.finished = True
-
-            if process.returncode != 0:
-                download_state.error_count += 1
+            download_state.set_finished(True)
     

@@ -96,8 +96,9 @@ class CamelDL:
                 continue
 
             line = process.stdout.readline()
+
             self._download_state_manager.manage_downloads(process, line)
-            
+
             if line:
                 print(line, end="")
 
