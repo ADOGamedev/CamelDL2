@@ -72,6 +72,7 @@ class DownloadErrorManager():
 
         return run_tool([
             yt_dlp, url,
+            "--embed-metadata", "--embed-thumbnail",
             "--ffmpeg-location", ffmpeg,
             "-o", format
         ])

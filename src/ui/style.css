@@ -1,6 +1,6 @@
 /* This is actually a QSS file, almost equal to a CSS but for Qt*/
 
-QMainWindow, ResultsPage, QScrollArea {
+QMainWindow, ResultsPage, QScrollArea, Settings {
     background-color: #222426;
 }
 
@@ -298,4 +298,49 @@ QFileDialog QToolButton:pressed {
     border: 1px solid #dddddd;
     border-radius: 6px;
     padding: 2px 2px;
+}
+
+
+QSpinBox {
+    color: #dddddd;
+    background: #2a2d2f;
+
+    border: 1px solid #dddddd;
+    border-radius: 7px 7px;
+
+    padding: 5px 25px 5px 25px;
+    font: 15px "Momo Trust Display";
+}
+
+QSpinBox QLineEdit {
+    padding: 5px 30px 5px 30px;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button {
+    width: 18px;
+    color: white;
+    border:  1px solid #7a7a7a;;
+    background: #4c4f52;
+    padding: 3px;
+}
+
+QSpinBox::up-button:hover,
+QSpinBox::down-button:hover {
+    width: 18px;
+    border: 1px solid #9d9c9c;
+    background: #5b5e61;
+    padding: 3px;
+}
+
+QSpinBox::up-button {
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    image: url(:/res/images/up_arrow.png);
+}
+
+QSpinBox::down-button {
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+    image: url(:/res/images/down_arrow.png);
 }

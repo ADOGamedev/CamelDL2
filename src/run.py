@@ -5,7 +5,7 @@ from ui.CamelDL_UI import *
 from PySide6 import QtGui
 
 try:
-    from ctypes import windll  # Only exists on Windows.
+    from ctypes import windll  # Only exists on Windows. # type: ignore
     myappid = 'adogames.cameldl.v2.0'
     windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 except ImportError:

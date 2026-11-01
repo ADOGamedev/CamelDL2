@@ -8,6 +8,7 @@ import ui.res_rc
 
 from cameldl.CamelDL import *
 from ui.DownloadState_UI import *
+from ui.Settings import *
 from ui.Worker import *
 from ui.ResultsPage import *
 
@@ -32,6 +33,8 @@ class CamelDL_App(QMainWindow):
         self.results_page = ResultsPage(self.style_sheet)
         self.results_page.download_music.connect(self._on_download_music_pressed)
 
+        self.settings = Settings(self.cameldl, self.style_sheet)
+
         shortcut = QShortcut(self)
         shortcut.setKey("Esc")
         shortcut.activated.connect(self._on_back_button_pressed)
@@ -43,6 +46,14 @@ class CamelDL_App(QMainWindow):
         downloads_button.setIconSize(QSize(20, 20))
         downloads_button.setFixedSize(45, 45)
         downloads_button.clicked.connect(self._on_downloads_states_button_pressed)
+
+        settings_button = QPushButton()
+        settings_button.setCheckable(True)
+        settings_button.setStyleSheet(self.style_sheet)
+        settings_button.setIcon(QPixmap(":/res/images/settings_icon.png"))
+        settings_button.setIconSize(QSize(22, 22))
+        settings_button.setFixedSize(45, 45)
+        settings_button.clicked.connect(self._on_settings_button_pressed)
 
         self.back_button = QToolButton()
         self.back_button.setStyleSheet(self.style_sheet)
@@ -77,6 +88,7 @@ class CamelDL_App(QMainWindow):
         downloads_h_layout.setContentsMargins(0, 0, 0, 0)
         downloads_h_layout.addWidget(self.back_button)
         downloads_h_layout.addStretch()
+        downloads_h_layout.addWidget(settings_button)
         downloads_h_layout.addWidget(downloads_button)
 
         v_layout = QVBoxLayout()
@@ -115,6 +127,9 @@ class CamelDL_App(QMainWindow):
 
         menu.move(pos.x() - menu.width(), pos.y())
         menu.show()
+
+    def _on_settings_button_pressed(self) -> None:
+        self.settings.show()
     
 
     def _on_back_button_pressed(self) -> None:
@@ -129,11 +144,12 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_search_bar_return_pressed(self) -> None:
-        self.results_page.reset()
+        self.results_page.reset(self.settings.search_results_limit)
 
         self.search_worker = Worker(
             self.cameldl.make_full_search,
-            self.search_bar.text()
+            self.search_bar.text(),
+            limit=self.settings.search_results_limit
         )
         self.search_worker.signals.finished.connect(self._on_search_finished)
         self.threadpool.start(self.search_worker)

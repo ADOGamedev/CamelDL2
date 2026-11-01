@@ -23,6 +23,10 @@ class ResultsPage(QFrame):
         h_layout = QHBoxLayout()
         self.albums_v_layout = QVBoxLayout()
         self.songs_v_layout = QVBoxLayout()
+
+        self.albums_v_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.songs_v_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+
         scroll_area = QScrollArea()
         labels_layout = QHBoxLayout()
 
@@ -78,9 +82,6 @@ class ResultsPage(QFrame):
         if row_count <= 0:
             self._add_no_results_label(self.albums_v_layout, "albums")
             self._add_no_results_label(self.songs_v_layout, "songs")
-
-            self.albums_v_layout.addStretch()
-            self.songs_v_layout.addStretch()
             return
 
         for i in range(row_count):
@@ -93,9 +94,6 @@ class ResultsPage(QFrame):
                 self._add_music_widget(self.songs_v_layout, songs[i])
             else:
                 self._add_empty_widget(self.songs_v_layout)
-        
-        self.albums_v_layout.addStretch()
-        self.songs_v_layout.addStretch()
 
         self.worker = Worker(
             self.set_all_album_covers
@@ -126,9 +124,6 @@ class ResultsPage(QFrame):
         for _ in range(limit):
             self.albums_v_layout.addWidget(MusicWidget(self.style_sheet, enabled=False))
             self.songs_v_layout.addWidget(MusicWidget(self.style_sheet, enabled=False))
-        
-        self.albums_v_layout.addStretch()
-        self.songs_v_layout.addStretch()
 
     
     def _add_no_results_label(self, layout : QLayout, filter : SearchFilter) -> None:

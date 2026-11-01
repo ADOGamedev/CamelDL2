@@ -20,9 +20,18 @@ class CamelDL:
     _ytmusic = YTMusic()
     downloads : list[DownloadState] = []
     _download_state_manager = DownloadStateManager()
+    spotdl_threads = 4
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
+
+
+    def set_max_download_tasks(self, max_download_tasks : int) -> None:
+        self._executor.shutdown(wait=True)
+        self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
+
+    def set_spotdl_threads(self, spotdl_threads : int) -> None:
+        self.spotdl_threads = spotdl_threads
 
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
@@ -74,6 +83,7 @@ class CamelDL:
         process = run_tool([
             spotdl, music.url,
             "--preload",
+            "--threads", str(self.spotdl_threads),
             "--ffmpeg", ffmpeg,
             "--output", path + "{title}"
         ])
