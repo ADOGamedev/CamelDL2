@@ -1,0 +1,5 @@
+{
+    "spotdl_threads": 4,
+    "max_download_tasks": 2,
+    "search_results_limit": 20
+}

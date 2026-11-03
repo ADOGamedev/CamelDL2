@@ -115,11 +115,15 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_downloads_states_button_pressed(self, checked : bool) -> None:
-        menu = self.downloads_states_menu
-
         if not checked:
-            menu.hide()
+            self.downloads_states_menu.hide()
             return
+        
+        self._show_downloads_states_menu()
+
+
+    def _show_downloads_states_menu(self) -> None:
+        menu = self.downloads_states_menu
 
         button = self.sender()
 
@@ -127,6 +131,7 @@ class CamelDL_App(QMainWindow):
 
         menu.move(pos.x() - menu.width(), pos.y())
         menu.show()
+
 
     def _on_settings_button_pressed(self) -> None:
         self.settings.show()
@@ -144,12 +149,12 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_search_bar_return_pressed(self) -> None:
-        self.results_page.reset(self.settings.search_results_limit)
+        self.results_page.reset(self.settings.settings["search_results_limit"])
 
         self.search_worker = Worker(
             self.cameldl.make_full_search,
             self.search_bar.text(),
-            limit=self.settings.search_results_limit
+            limit=self.settings.settings["search_results_limit"]
         )
         self.search_worker.signals.finished.connect(self._on_search_finished)
         self.threadpool.start(self.search_worker)
@@ -170,6 +175,8 @@ class CamelDL_App(QMainWindow):
 
         download_state = self.cameldl.download(music, self.selected_directory)
         self.downloads_states_menu.add_download_state(download_state)
+
+        self._show_downloads_states_menu()
 
 
     def _exec_select_directory(self) -> None|str:
