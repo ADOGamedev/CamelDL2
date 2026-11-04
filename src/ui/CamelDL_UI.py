@@ -39,13 +39,13 @@ class CamelDL_App(QMainWindow):
         shortcut.setKey("Esc")
         shortcut.activated.connect(self._on_back_button_pressed)
 
-        downloads_button = QToolButton()
-        downloads_button.setCheckable(True)
-        downloads_button.setStyleSheet(self.style_sheet)
-        downloads_button.setIcon(QPixmap(":/res/images/download_icon.png"))
-        downloads_button.setIconSize(QSize(20, 20))
-        downloads_button.setFixedSize(45, 45)
-        downloads_button.clicked.connect(self._on_downloads_states_button_pressed)
+        self.downloads_button = QToolButton()
+        self.downloads_button.setCheckable(True)
+        self.downloads_button.setStyleSheet(self.style_sheet)
+        self.downloads_button.setIcon(QPixmap(":/res/images/download_icon.png"))
+        self.downloads_button.setIconSize(QSize(20, 20))
+        self.downloads_button.setFixedSize(45, 45)
+        self.downloads_button.clicked.connect(self._on_downloads_states_button_pressed)
 
         settings_button = QPushButton()
         settings_button.setCheckable(True)
@@ -64,7 +64,7 @@ class CamelDL_App(QMainWindow):
         self.back_button.hide()
 
         self.downloads_states_menu = DownloadsStatesMenu(self.style_sheet, self)
-        self.downloads_states_menu.closed.connect(lambda: downloads_button.setChecked(False))
+        self.downloads_states_menu.closed.connect(lambda: self.downloads_button.setChecked(False))
 
         cameldl_logo = QLabel()
 
@@ -89,7 +89,7 @@ class CamelDL_App(QMainWindow):
         downloads_h_layout.addWidget(self.back_button)
         downloads_h_layout.addStretch()
         downloads_h_layout.addWidget(settings_button)
-        downloads_h_layout.addWidget(downloads_button)
+        downloads_h_layout.addWidget(self.downloads_button)
 
         v_layout = QVBoxLayout()
         v_layout.setContentsMargins(70, 70, 70, 70)
@@ -125,12 +125,14 @@ class CamelDL_App(QMainWindow):
     def _show_downloads_states_menu(self) -> None:
         menu = self.downloads_states_menu
 
-        button = self.sender()
+        button = self.downloads_button
 
         pos = button.mapToGlobal(button.rect().bottomRight()) # type: ignore
 
         menu.move(pos.x() - menu.width(), pos.y())
         menu.show()
+        
+        self.downloads_button.setChecked(True)
 
 
     def _on_settings_button_pressed(self) -> None:
@@ -177,10 +179,12 @@ class CamelDL_App(QMainWindow):
         self.downloads_states_menu.add_download_state(download_state)
 
         self._show_downloads_states_menu()
+       
 
 
     def _exec_select_directory(self) -> None|str:
         file_dialog = QFileDialog(self)
+        file_dialog.setDirectory(self.settings.settings["default_path"])
         file_dialog.setStyleSheet(self.style_sheet)
         file_dialog.setFileMode(QFileDialog.Directory) # type: ignore
         file_dialog.setOption(QFileDialog.ShowDirsOnly, True) # type: ignore

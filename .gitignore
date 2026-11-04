@@ -1,5 +1,6 @@
 .venv/
 .venv2/
+.venv-tiny11/
 downloading_tests
 __pycache__/
 src/__pycache__/

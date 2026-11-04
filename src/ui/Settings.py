@@ -1,6 +1,7 @@
 import json
 import multiprocessing
 import sys
+import platformdirs
 
 from pathlib import Path
 
@@ -18,7 +19,8 @@ class Settings(QWidget):
     settings = {
         "spotdl_threads": 4,
         "max_download_tasks": 2,
-        "search_results_limit": 20
+        "search_results_limit": 20,
+        "default_path": platformdirs.user_music_dir()
     }
 
     def __init__(self, cameldl : CamelDL, style="") -> None:
@@ -38,7 +40,7 @@ class Settings(QWidget):
 
         self.load_config()
 
-        self._add_setting(
+        self._add_numeric_setting(
             title="SpotDL threads",
             info=("This controls how many songs will be downloaded simultaneously in a certain task.\n" + 
                   "WARNING: if you use too many threads your IP might get blocked temporally."),
@@ -51,7 +53,7 @@ class Settings(QWidget):
             default=self.settings["spotdl_threads"]
         )
 
-        self._add_setting(
+        self._add_numeric_setting(
             title="Max download tasks",
             info="This controls how many download tasks can be active at the same time.",
             value_range=(1, 99),
@@ -63,7 +65,7 @@ class Settings(QWidget):
             default=self.settings["max_download_tasks"]
         )
 
-        self._add_setting(
+        self._add_numeric_setting(
             title="Number of search results",
             info="This controls how many songs or albums will the search return.",
             value_range=(1, 99),
@@ -71,8 +73,49 @@ class Settings(QWidget):
             default=self.settings["search_results_limit"]
         )
 
+        self._add_setting_text(
+            title="Default download path", 
+            info="This is the folder that will show up by default when you are about to download a song."
+        )
+
+        path_layout = QHBoxLayout()
+
+        self.path_line_edit = QLineEdit()
+        self.path_line_edit.setStyleSheet(self.style_sheet + "QLineEdit { font-size: 12px; border-radius: 14px; }")
+        self.path_line_edit.setFixedHeight(29)
+        self.path_line_edit.setPlaceholderText("Enter defult path")
+        self.path_line_edit.setText(self.settings["default_path"])
+
+        self.path_button = QToolButton()
+        self.path_button.setIcon(QPixmap(":/res/images/folder_icon.png"))
+        self.path_button.setStyleSheet(self.style_sheet + "QToolButton, QToolButton:hover, QToolButton:pressed { border-radius: 7px; }")
+        self.path_button.setIconSize(QSize(17, 17))
+        self.path_button.setFixedSize(29, 29)
+        self.path_button.pressed.connect(self._exec_select_default_path)
+
+        path_layout.addWidget(self.path_line_edit)
+        path_layout.addWidget(self.path_button)
+
+        self.main_layout.addLayout(path_layout)
+
         self.setLayout(self.main_layout)
 
+
+    def _exec_select_default_path(self) -> None|str:
+        file_dialog = QFileDialog(self)
+        file_dialog.setStyleSheet(self.style_sheet)
+        file_dialog.setFileMode(QFileDialog.Directory) # type: ignore
+        file_dialog.setOption(QFileDialog.ShowDirsOnly, True) # type: ignore
+        file_dialog.setOption(QFileDialog.DontUseNativeDialog, False) # type: ignore
+        
+        if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
+            selected_path = file_dialog.selectedFiles()[0]
+            self.path_line_edit.setText(selected_path)
+            self._set_config("default_path", selected_path)
+
+        self.path_button.setDown(False)
+        self.path_button.clearFocus()
+        self.path_button.update()
 
 
     def _set_config(self, config_name : str, val) -> None:
@@ -94,14 +137,8 @@ class Settings(QWidget):
         return base / "ADOGames" / "CamelDL"
     
 
-    def _add_setting(self, title : str, info : str, value_range : tuple, receiver, default=1) -> None:
-        setting_label = QLabel(title)
-        setting_label.setProperty("class", "title")
-        setting_label.setStyleSheet(self.style_sheet)
-
-        setting_info = QLabel(info)
-        setting_info.setProperty("class", "secondary-label")
-        setting_info.setStyleSheet(self.style_sheet)
+    def _add_numeric_setting(self, title : str, info : str, value_range : tuple, receiver, default=1) -> None:
+        self._add_setting_text(title, info)
 
         setting_spinbox = QSpinBox()
         setting_spinbox.setValue(default)
@@ -114,13 +151,24 @@ class Settings(QWidget):
             lambda value: self._on_value_changed(value, value_range, receiver, setting_spinbox)
         )
 
-        self.main_layout.addWidget(setting_label)
-        self.main_layout.addWidget(setting_info)
-        self.main_layout.addSpacing(10)
         self.main_layout.addWidget(setting_spinbox)
         self.main_layout.addStretch()
 
     
+    def _add_setting_text(self, title : str, info : str) -> None:
+        setting_label = QLabel(title)
+        setting_label.setProperty("class", "title")
+        setting_label.setStyleSheet(self.style_sheet)
+
+        setting_info = QLabel(info)
+        setting_info.setProperty("class", "secondary-label")
+        setting_info.setStyleSheet(self.style_sheet)
+
+        self.main_layout.addWidget(setting_label)
+        self.main_layout.addWidget(setting_info)
+        self.main_layout.addSpacing(10)
+
+
     def _on_value_changed(self, value : int, value_range : tuple, receiver, setting_spinbox : QSpinBox):
         receiver(value)
 
@@ -154,7 +202,6 @@ class Settings(QWidget):
     
     
     def load_config(self) -> None:
-        print(self.CONFIG_PATH)
         if self.CONFIG_PATH.exists():
             try:
                 with self.CONFIG_PATH.open("r", encoding="utf-8") as f:
@@ -166,6 +213,8 @@ class Settings(QWidget):
         else:
             with self.DEFAULT_CONFIG_PATH.open("r", encoding="utf-8") as f:
                 self.settings = json.load(f)
+                if self.settings["default_path"] == "":
+                    self.settings["default_path"] = platformdirs.user_music_dir()
     
 
     def save_config(self) -> None:
