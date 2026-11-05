@@ -13,11 +13,12 @@ class DownloadErrorManager():
     completed = False
     error = False
 
-    def __init__(self, path : str) -> None:
+    def __init__(self, path : str, cookies_file="") -> None:
         self._download_path = path
+        self.cookies_file = cookies_file
 
 
-    def handle_audio_provider_error(self, url : str) -> None:
+    def handle_audio_provider_error(self, url : str,) -> None:
         """If spotdl fails downloading the songs, yt-dlp and ffmpeg work together to try it"""
 
         file_name = self._execute_and_read_yt_dlp(url)
@@ -72,6 +73,7 @@ class DownloadErrorManager():
 
         return run_tool([
             yt_dlp, url,
+            "--cookies", self.cookies_file,
             "--embed-metadata", "--embed-thumbnail",
             "--ffmpeg-location", ffmpeg,
             "-o", format

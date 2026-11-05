@@ -17,6 +17,10 @@ QLabel {
     font: 28px "Momo Trust Display";
 }
 
+[class="title-2"] {
+    font: 18px "Momo Trust Display";
+}
+
 [class="secondary-label"] {
     font: 12px "Momo Trust Display";
     color: #c0c0c0

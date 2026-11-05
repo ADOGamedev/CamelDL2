@@ -21,6 +21,7 @@ class CamelDL:
     downloads : list[DownloadState] = []
     _download_state_manager = DownloadStateManager()
     spotdl_threads = 4
+    cookies_file = ""
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
@@ -33,6 +34,8 @@ class CamelDL:
     def set_spotdl_threads(self, spotdl_threads : int) -> None:
         self.spotdl_threads = spotdl_threads
 
+    def set_cookies_file(self, file_path : str) -> None:
+        self.cookies_file = file_path
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
         """Searches albums and songs based on the query, and returns a dict containing
@@ -82,6 +85,7 @@ class CamelDL:
 
         process = run_tool([
             spotdl, music.url,
+            "--cookie-file", self.cookies_file,
             "--preload",
             "--threads", str(self.spotdl_threads),
             "--ffmpeg", ffmpeg,
@@ -145,7 +149,7 @@ class CamelDL:
     def _handle_spotdl_error(self, path : str, url : str) -> DownloadErrorManager:
         """Creates a DownloadErrorManager and handles the error. Returns the error manager"""
 
-        error_manager = DownloadErrorManager(path)
+        error_manager = DownloadErrorManager(path, cookies_file=self.cookies_file)
         error_manager.handle_audio_provider_error(url)
         return error_manager
     

@@ -20,7 +20,8 @@ class Settings(QWidget):
         "spotdl_threads": 4,
         "max_download_tasks": 2,
         "search_results_limit": 20,
-        "default_path": platformdirs.user_music_dir()
+        "default_path": platformdirs.user_music_dir(),
+        "cookies_file": ""
     }
 
     def __init__(self, cameldl : CamelDL, style="") -> None:
@@ -73,35 +74,56 @@ class Settings(QWidget):
             default=self.settings["search_results_limit"]
         )
 
+       
+        self._add_file_path_setting(
+            title="Default download path",
+            info="This is the folder that will show up by default when you are about to download a song.",
+            placeholder="Enter default download path",
+            receiver=self._exec_select_default_path,
+            default=self.settings["default_path"] 
+        )
+
+        self._add_file_path_setting(
+            title="Cookies file location",
+            info="Used to reduce rate limitations and make downloads more likely to be successful.",
+            placeholder="Enter cookies file location",
+            receiver=self._exec_select_cookies,
+            default=self.settings["cookies_file"] 
+        )
+
+
+        self.setLayout(self.main_layout)
+
+    
+    def _add_file_path_setting(self, title : str, info : str, placeholder : str, receiver, default="") -> None:
         self._add_setting_text(
-            title="Default download path", 
-            info="This is the folder that will show up by default when you are about to download a song."
+            title=title, 
+            info=info
         )
 
         path_layout = QHBoxLayout()
 
-        self.path_line_edit = QLineEdit()
-        self.path_line_edit.setStyleSheet(self.style_sheet + "QLineEdit { font-size: 12px; border-radius: 14px; }")
-        self.path_line_edit.setFixedHeight(29)
-        self.path_line_edit.setPlaceholderText("Enter defult path")
-        self.path_line_edit.setText(self.settings["default_path"])
+        path_line_edit = QLineEdit()
+        path_line_edit.setStyleSheet(self.style_sheet + "QLineEdit { font-size: 12px; border-radius: 11px; }")
+        path_line_edit.setFixedHeight(23)
+        path_line_edit.setPlaceholderText(placeholder)
+        path_line_edit.setText(default)
 
-        self.path_button = QToolButton()
-        self.path_button.setIcon(QPixmap(":/res/images/folder_icon.png"))
-        self.path_button.setStyleSheet(self.style_sheet + "QToolButton, QToolButton:hover, QToolButton:pressed { border-radius: 7px; }")
-        self.path_button.setIconSize(QSize(17, 17))
-        self.path_button.setFixedSize(29, 29)
-        self.path_button.pressed.connect(self._exec_select_default_path)
+        path_button = QToolButton()
+        path_button.setIcon(QPixmap(":/res/images/folder_icon.png"))
+        path_button.setStyleSheet(self.style_sheet + "QToolButton, QToolButton:hover, QToolButton:pressed { border-radius: 7px; }")
+        path_button.setIconSize(QSize(15, 15))
+        path_button.setFixedSize(23, 23)
+        path_button.pressed.connect(lambda: receiver(path_line_edit, path_button))
 
-        path_layout.addWidget(self.path_line_edit)
-        path_layout.addWidget(self.path_button)
+        path_layout.addWidget(path_line_edit)
+        path_layout.addWidget(path_button)
 
         self.main_layout.addLayout(path_layout)
+        self.main_layout.addStretch()
 
-        self.setLayout(self.main_layout)
 
-
-    def _exec_select_default_path(self) -> None|str:
+    def _exec_select_default_path(self, line_edit : QLineEdit, button : QToolButton) -> None:
         file_dialog = QFileDialog(self)
         file_dialog.setStyleSheet(self.style_sheet)
         file_dialog.setFileMode(QFileDialog.Directory) # type: ignore
@@ -110,12 +132,28 @@ class Settings(QWidget):
         
         if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
             selected_path = file_dialog.selectedFiles()[0]
-            self.path_line_edit.setText(selected_path)
+            line_edit.setText(selected_path)
             self._set_config("default_path", selected_path)
 
-        self.path_button.setDown(False)
-        self.path_button.clearFocus()
-        self.path_button.update()
+        button.setDown(False)
+        button.clearFocus()
+        button.update()
+    
+
+    def _exec_select_cookies(self, line_edit : QLineEdit, button : QToolButton) -> None:
+        file_dialog = QFileDialog(self)
+        file_dialog.setStyleSheet(self.style_sheet)
+        file_dialog.setOption(QFileDialog.DontUseNativeDialog, False) # type: ignore
+        
+        if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
+            selected_path = file_dialog.selectedFiles()[0]
+            line_edit.setText(selected_path)
+            self._set_config("cookies_file", selected_path)
+
+        button.setDown(False)
+        button.clearFocus()
+        button.update()
+         
 
 
     def _set_config(self, config_name : str, val) -> None:
@@ -157,16 +195,20 @@ class Settings(QWidget):
     
     def _add_setting_text(self, title : str, info : str) -> None:
         setting_label = QLabel(title)
-        setting_label.setProperty("class", "title")
+        setting_label.setProperty("class", "title-2")
         setting_label.setStyleSheet(self.style_sheet)
 
         setting_info = QLabel(info)
         setting_info.setProperty("class", "secondary-label")
         setting_info.setStyleSheet(self.style_sheet)
 
-        self.main_layout.addWidget(setting_label)
-        self.main_layout.addWidget(setting_info)
-        self.main_layout.addSpacing(10)
+        text_layout = QVBoxLayout()
+        text_layout.setSpacing(1)
+        text_layout.addWidget(setting_label)
+        text_layout.addWidget(setting_info)
+
+        self.main_layout.addLayout(text_layout)
+        self.main_layout.addSpacing(5)
 
 
     def _on_value_changed(self, value : int, value_range : tuple, receiver, setting_spinbox : QSpinBox):
