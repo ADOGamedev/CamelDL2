@@ -79,7 +79,6 @@ class CamelDL:
         return download_state
 
         
-
     def _execute_spotdl(self, music : Music, path : str, download_state : DownloadState) -> None:
         """Uses subprocess to run spotdl with the url and output to path"""
 
@@ -108,42 +107,63 @@ class CamelDL:
         while True:
             if process.stdout is None:
                 continue
-
-            line = process.stdout.readline()
-
-            self._download_state_manager.manage_downloads(process, line)
-
-            if line:
-                print(line, end="")
-
-            match = re.search(r"Found (\d+) songs in", line)
-            if match:
-                download_state.music.track_count = int(match.group(1))
-
-            self.downloads = self._download_state_manager.downloads
-
-            error_url = ""
-            if handle_error and line.startswith("https://music.youtube.com/"):
-                error_url = line.strip()
-                handle_error = False
-
-            if "AudioProviderError: YT-DLP download error" in line:
-                line_match = re.search(r"https://music\.youtube\.com/\S+", line)
-                if line_match:
-                    error_url = line_match.group(0).strip()
-                else:
-                    handle_error = True
             
-            if error_url != "":
-                error_manager = self._handle_spotdl_error(path, error_url)
-                self._download_state_manager.add_error_manager(error_manager, process)
-                continue
-
+            line = self._read_spotdl_line(download_state, path)
+            handle_error = self._handle_possible_spotdl_error(line, handle_error, process, path)
 
             if process.poll() is not None:
                 break
         
         self._download_state_manager.manage_downloads(process, "")
+
+
+    def _read_spotdl_line(self, download_state : DownloadState, path : str) -> str:
+        """Reads a single line of SpotDL's output.
+        Returns the read line"""
+
+        process = download_state.process
+        if not process or not process.stdout:
+            return ""
+        
+        line = process.stdout.readline()
+
+        self._download_state_manager.manage_downloads(process, line)
+
+        if line:
+            print(f"\033[92m SPOTDL: {line}\033[00m", end="")
+
+        match = re.search(r"Found (\d+) songs in", line)
+        if match:
+            download_state.music.track_count = int(match.group(1))
+
+        self.downloads = self._download_state_manager.downloads
+
+        return line
+
+
+    def _handle_possible_spotdl_error(self, line : str, handle_error : bool, process : subprocess.Popen, path : str) -> bool:
+        """If there is an error, this function handles it.
+        Returns a boolean indicating if next line should be treated as error."""
+
+        error_url = ""
+        if handle_error and line.startswith("https://music.youtube.com/"):
+            error_url = line.strip()
+            handle_error = False
+
+        if "AudioProviderError: YT-DLP download error" in line:
+            print(f"\033[91m CAMELDL: AudioProviderError: YT-DLP Error\033[00m")
+
+            line_match = re.search(r"https://music\.youtube\.com/\S+", line)
+            if line_match:
+                error_url = line_match.group(0).strip()
+            else:
+                handle_error = True
+            
+        if error_url != "":
+            error_manager = self._handle_spotdl_error(path, error_url)
+            self._download_state_manager.add_error_manager(error_manager, process)
+        
+        return handle_error
 
 
     def _handle_spotdl_error(self, path : str, url : str) -> DownloadErrorManager:

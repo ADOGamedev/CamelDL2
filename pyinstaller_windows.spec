@@ -5,13 +5,13 @@ datas = collect_data_files('ytmusicapi')
 datas += collect_data_files('spotdl')
 datas += [
     ('src/ui/style.css', 'ui'),
-    ("bin/spotdl_win", "bin/spotdl_win")
+    ("bin/windows/spotdl_win", "bin/windows/spotdl_win")
 ]
 
 binaries = [
-    ('bin/yt-dlp_windows.exe', 'bin'),
-    ('bin/ffmpeg_win.exe', 'bin'),
-    ('bin/ffprobe_win.exe', 'bin')
+    ('bin/windows/yt-dlp_windows.exe', 'bin'),
+    ('bin/windows/ffmpeg_win.exe', 'bin'),
+    ('bin/windows/ffprobe_win.exe', 'bin')
 ]
 
 a = Analysis(

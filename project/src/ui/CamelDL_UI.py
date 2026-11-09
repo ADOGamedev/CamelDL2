@@ -23,7 +23,7 @@ class CamelDL_App(QMainWindow):
         self.setWindowTitle("CamelDL")
         self.resize(1000, 700)
 
-        QFontDatabase.addApplicationFont(":/res/fonts/MomoTrustDisplay-Regular.ttf")
+        QFontDatabase.addApplicationFont(":/project/res/fonts/MomoTrustDisplay-Regular.ttf")
 
         self.threadpool = QThreadPool()
 
@@ -42,7 +42,7 @@ class CamelDL_App(QMainWindow):
         self.downloads_button = QToolButton()
         self.downloads_button.setCheckable(True)
         self.downloads_button.setStyleSheet(self.style_sheet)
-        self.downloads_button.setIcon(QPixmap(":/res/images/download_icon.png"))
+        self.downloads_button.setIcon(QPixmap(":/project/res/images/download_icon.png"))
         self.downloads_button.setIconSize(QSize(20, 20))
         self.downloads_button.setFixedSize(45, 45)
         self.downloads_button.clicked.connect(self._on_downloads_states_button_pressed)
@@ -50,14 +50,14 @@ class CamelDL_App(QMainWindow):
         settings_button = QPushButton()
         settings_button.setCheckable(True)
         settings_button.setStyleSheet(self.style_sheet)
-        settings_button.setIcon(QPixmap(":/res/images/settings_icon.png"))
+        settings_button.setIcon(QPixmap(":/project/res/images/settings_icon.png"))
         settings_button.setIconSize(QSize(22, 22))
         settings_button.setFixedSize(45, 45)
         settings_button.clicked.connect(self._on_settings_button_pressed)
 
         self.back_button = QToolButton()
         self.back_button.setStyleSheet(self.style_sheet)
-        self.back_button.setIcon(QPixmap(":/res/images/back_icon.png"))
+        self.back_button.setIcon(QPixmap(":/project/res/images/back_icon.png"))
         self.back_button.setIconSize(QSize(20, 20))
         self.back_button.setFixedSize(45, 45)
         self.back_button.clicked.connect(self._on_back_button_pressed)
@@ -68,7 +68,7 @@ class CamelDL_App(QMainWindow):
 
         cameldl_logo = QLabel()
 
-        pixmap = QPixmap(":/res/images/cameldl_logo.png")
+        pixmap = QPixmap(":/project/res/images/cameldl_logo.png")
         cameldl_logo.setPixmap(pixmap.scaled(
             400, 300,
             Qt.AspectRatioMode.KeepAspectRatio,

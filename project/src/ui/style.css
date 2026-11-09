@@ -326,7 +326,7 @@ QSpinBox::down-button {
     color: white;
     border:  1px solid #7a7a7a;;
     background: #4c4f52;
-    padding: 3px;
+    padding: 2px;
 }
 
 QSpinBox::up-button:hover,
@@ -334,17 +334,17 @@ QSpinBox::down-button:hover {
     width: 18px;
     border: 1px solid #9d9c9c;
     background: #5b5e61;
-    padding: 3px;
+    padding: 2px;
 }
 
 QSpinBox::up-button {
     border-top-left-radius: 7px;
     border-top-right-radius: 7px;
-    image: url(:/res/images/up_arrow.png);
+    image: url(:/project/res/images/up_arrow.png);
 }
 
 QSpinBox::down-button {
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
-    image: url(:/res/images/down_arrow.png);
+    image: url(:/project/res/images/down_arrow.png);
 }

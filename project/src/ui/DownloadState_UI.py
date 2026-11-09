@@ -39,7 +39,7 @@ class DownloadStateWidget(QFrame):
             if pixmap.loadFromData(images_bytes):
                 album_cover.setPixmap(pixmap)
         else:
-            album_cover.setPixmap(QPixmap(":/res/images/album_cover_placeholder.png"))
+            album_cover.setPixmap(QPixmap(":/project/res/images/album_cover_placeholder.png"))
         album_cover.setScaledContents(True)
         album_cover.setFixedSize(50, 50)
 

@@ -28,7 +28,7 @@ class MusicWidget(QFrame):
         v_layout.setContentsMargins(0, 0, 0, 0)
 
         self.album_cover = QLabel()
-        self.album_cover.setPixmap(QPixmap(":/res/images/album_cover_placeholder.png"))
+        self.album_cover.setPixmap(QPixmap(":/project/res/images/album_cover_placeholder.png"))
         self.album_cover.setScaledContents(True)
         self.album_cover.setFixedSize(50, 50)
 
@@ -53,9 +53,9 @@ class MusicWidget(QFrame):
         download_button.pressed.connect(self._on_download_button_pressed)
         download_button.setEnabled(enabled)
         if enabled:
-            download_button.setIcon(QPixmap(":/res/images/download_icon.png"))
+            download_button.setIcon(QPixmap(":/project/res/images/download_icon.png"))
         else:
-            download_button.setIcon(QPixmap(":/res/images/download_icon_disabled.png"))
+            download_button.setIcon(QPixmap(":/project/res/images/download_icon_disabled.png"))
 
         v_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v_layout.addWidget(title)

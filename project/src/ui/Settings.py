@@ -43,7 +43,7 @@ class Settings(QWidget):
 
         self._add_numeric_setting(
             title="SpotDL threads",
-            info=("This controls how many songs will be downloaded simultaneously in a certain task.\n" + 
+            info=("Controls how many songs will be downloaded simultaneously in a certain task.\n" + 
                   "WARNING: if you use too many threads your IP might get blocked temporally."),
             value_range=(1, multiprocessing.cpu_count()),
             receiver=
@@ -56,7 +56,7 @@ class Settings(QWidget):
 
         self._add_numeric_setting(
             title="Max download tasks",
-            info="This controls how many download tasks can be active at the same time.",
+            info="Controls how many download tasks can be active at the same time.",
             value_range=(1, 99),
             receiver=
                 lambda value: (
@@ -68,7 +68,7 @@ class Settings(QWidget):
 
         self._add_numeric_setting(
             title="Number of search results",
-            info="This controls how many songs or albums will the search return.",
+            info="Controls how many songs or albums will the search return.",
             value_range=(1, 99),
             receiver=lambda value: self._set_config("search_results_limit", value),
             default=self.settings["search_results_limit"]
@@ -77,7 +77,7 @@ class Settings(QWidget):
        
         self._add_file_path_setting(
             title="Default download path",
-            info="This is the folder that will show up by default when you are about to download a song.",
+            info="The folder that will show up by default when you are about to download a song.",
             placeholder="Enter default download path",
             receiver=self._exec_select_default_path,
             default=self.settings["default_path"] 
@@ -110,7 +110,7 @@ class Settings(QWidget):
         path_line_edit.setText(default)
 
         path_button = QToolButton()
-        path_button.setIcon(QPixmap(":/res/images/folder_icon.png"))
+        path_button.setIcon(QPixmap(":/project/res/images/folder_icon.png"))
         path_button.setStyleSheet(self.style_sheet + "QToolButton, QToolButton:hover, QToolButton:pressed { border-radius: 7px; }")
         path_button.setIconSize(QSize(15, 15))
         path_button.setFixedSize(23, 23)
@@ -183,6 +183,7 @@ class Settings(QWidget):
         setting_spinbox.setRange(value_range[0], value_range[1])
         setting_spinbox.setStyleSheet(self.style_sheet)
         setting_spinbox.setFixedWidth(80)
+        setting_spinbox.setFixedHeight(30)
         setting_spinbox.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         setting_spinbox.valueChanged.connect(
@@ -219,7 +220,7 @@ class Settings(QWidget):
             QSpinBox::down-button {
                 border: 1px solid #6f6f6f;
                 background: #393b3d;
-                image: url(:/res/images/down_arrow_disabled.png);
+                image: url(:/project/res/images/down_arrow_disabled.png);
             }
             QSpinBox::down-button:hover {
                 border: 1px solid #6f6f6f;
@@ -230,7 +231,7 @@ class Settings(QWidget):
             QSpinBox::up-button {
                 border: 1px solid #6f6f6f;
                 background: #393b3d;
-                image: url(:/res/images/up_arrow_disabled.png);
+                image: url(:/project/res/images/up_arrow_disabled.png);
             }
             QSpinBox::up-button:hover {
                 border: 1px solid #6f6f6f;

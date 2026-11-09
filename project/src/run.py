@@ -1,5 +1,5 @@
 import sys
-from PySide6.QtWidgets import QApplication, QMainWindow
+from PySide6.QtCore import QLoggingCategory
 
 from ui.CamelDL_UI import *
 from PySide6 import QtGui
@@ -12,8 +12,10 @@ except ImportError:
     pass
 
 if __name__ == "__main__":
+    QLoggingCategory.setFilterRules("qt.qpa.wayland.textinput.warning=false")
+
     app = QApplication(sys.argv)
-    app.setWindowIcon(QtGui.QIcon(":/res/images/cameldl_icon.ico"))
+    app.setWindowIcon(QtGui.QIcon(":/project/res/images/cameldl_icon.ico"))
 
     window = CamelDL_App()
     window.show()
