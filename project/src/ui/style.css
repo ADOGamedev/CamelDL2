@@ -158,7 +158,11 @@ QMessageBox QPushButton:pressed {
     margin: 0px;
 }
 
-    
+[class = "cancel-button"], [class = "cancel-button"]:hover, [class = "cancel-button"]:pressed {
+    margin: 0px;
+    border-radius: 7px;
+}
+
 QScrollArea {
     background-color: #222426;
 }

@@ -221,3 +221,8 @@ class CamelDL:
                 return True
         
         return False
+
+    
+    def cancel_all_downloads(self) -> None:
+        for download in self.downloads:
+            download.kill()

@@ -25,6 +25,12 @@ class DownloadState:
         if finished:
             self.error_count = self.music.track_count - self.downloaded_songs
 
+    def kill(self) -> None:
+        if self.process is not None:
+            self.process.kill()
+            
+        del self
+
 
 class DownloadStateManager:
     """A class which handles reading spotdl's output to determine the DownloadState's state"""

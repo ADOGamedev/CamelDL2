@@ -203,12 +203,13 @@ class CamelDL_App(QMainWindow):
     
 
     def closeEvent(self, event : QCloseEvent) -> None:
-        print(self.cameldl.is_any_download_active())
         if self.cameldl.is_any_download_active():
             should_quit = self._popup_close_warning()
 
             if not should_quit:
                 event.ignore()
+            else:
+                self.cameldl.cancel_all_downloads()
 
 
     def _popup_close_warning(self) -> bool:

@@ -1,3 +1,4 @@
+from concurrent.futures import CancelledError
 import requests
 
 from PySide6.QtCore import *
@@ -10,6 +11,8 @@ from cameldl.DownloadStateManager import *
 
 
 class DownloadStateWidget(QFrame):
+    download_canceled = Signal()
+
     def __init__(self, style="", download_state=None) -> None:
         super().__init__()
 
@@ -64,6 +67,13 @@ class DownloadStateWidget(QFrame):
         self.progress_text.setMinimumWidth(30)
         self.progress_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
+        cancel_button = QPushButton()
+        cancel_button.setFixedSize(20, 20)
+        cancel_button.setIconSize(QSize(8, 8))
+        cancel_button.setIcon(QPixmap(":/project/res/images/cancel_icon.png"))
+        cancel_button.setProperty("class", "cancel-button")
+        cancel_button.pressed.connect(self._on_cancel_button_clicked)
+
         progress_h_layout.addWidget(self.progress_bar)
         progress_h_layout.addWidget(self.progress_text)
         v_layout.addWidget(title)
@@ -72,6 +82,7 @@ class DownloadStateWidget(QFrame):
         v_layout.addLayout(progress_h_layout)
         main_h_layout.addWidget(album_cover)
         main_h_layout.addLayout(v_layout)
+        main_h_layout.addWidget(cancel_button)
 
         self._update_ui()
         self.setLayout(main_h_layout)
@@ -91,6 +102,11 @@ class DownloadStateWidget(QFrame):
         if self.download_state.finished and self.download_state.error_count > 0:
             self.progress_bar.setProperty("class", "progress-bar-error")
             self.progress_bar.setStyleSheet(self.style_sheet)
+
+    def _on_cancel_button_clicked(self) -> None:
+        # self.download_state.kill()
+        self.setParent(None)
+        self.download_canceled.emit()
 
 
 class DownloadsStatesMenu(QFrame):
@@ -114,6 +130,8 @@ class DownloadsStatesMenu(QFrame):
         
     def add_download_state(self, download_state : DownloadState) -> None:
         state = DownloadStateWidget(self.custom_style, download_state)
+        state.download_canceled.connect(self._on_download_canceled)
+
         self.main_layout.insertWidget(0, state)  
 
         total_download_states = self.main_layout.count()
@@ -131,3 +149,8 @@ class DownloadsStatesMenu(QFrame):
     def hideEvent(self, event) -> None:
         self.closed.emit()
         super().hideEvent(event)
+
+
+    def _on_download_canceled(self) -> None:
+        self.adjustSize()
+        self.update()
