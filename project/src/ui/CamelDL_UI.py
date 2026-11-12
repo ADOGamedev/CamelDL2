@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+import random
 from pathlib import Path
 
 from PySide6.QtCore import *
@@ -68,11 +70,21 @@ class CamelDL_App(QMainWindow):
 
         cameldl_logo = QLabel()
 
-        pixmap = QPixmap(":/project/res/images/cameldl_logo.png")
+        logo = QPixmap(":/project/res/images/cameldl_logo.png")
+        transformation_mode = Qt.TransformationMode.SmoothTransformation
+        if datetime.now(timezone.utc).month == 12:
+            logo = QPixmap(":/project/res/images/xmas_cameldl.svg")
+        if random.random() > 0.97:
+            logo = QPixmap(":/project/res/images/pixel_cameldl.png")
+            transformation_mode = Qt.TransformationMode.FastTransformation
+        if random.random() > 0.99:
+            logo = QPixmap(":/project/res/images/old_cameldl.png")
+
+        pixmap = logo
         cameldl_logo.setPixmap(pixmap.scaled(
             400, 300,
             Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
+            transformation_mode
         ))
 
         cameldl_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
