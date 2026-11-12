@@ -268,5 +268,5 @@ class Settings(QWidget):
             
     
     def closeEvent(self, event: QCloseEvent) -> None:
-        print(self.CONFIG_PATH)
         self.save_config()
+    

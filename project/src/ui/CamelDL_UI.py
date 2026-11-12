@@ -200,3 +200,30 @@ class CamelDL_App(QMainWindow):
         style_path = Path(__file__).resolve().parent / "style.css"
         with open(style_path, "r", encoding="utf-8") as f:
             return f.read()
+    
+
+    def closeEvent(self, event : QCloseEvent) -> None:
+        print(self.cameldl.is_any_download_active())
+        if self.cameldl.is_any_download_active():
+            should_quit = self._popup_close_warning()
+
+            if not should_quit:
+                event.ignore()
+
+
+    def _popup_close_warning(self) -> bool:
+        """Shows a dialog asking for confirmation to quit if there is a download active.
+        Returns a bool indicating if the app should quit"""
+
+        dlg = QMessageBox(self)
+        dlg.setWindowTitle("Warning!")
+        dlg.setText("There are downloads in progress are you sure you want to quit?")
+        dlg.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        dlg.setIcon(QMessageBox.Icon.Warning)
+
+        button = dlg.exec()
+
+        return button == QMessageBox.StandardButton.Yes
+
+    
+

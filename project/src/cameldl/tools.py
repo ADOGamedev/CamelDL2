@@ -1,15 +1,38 @@
 import os
-import io
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from enum import StrEnum
 
+class Color(StrEnum):
+    BLACK = "\033[30m"
+    RED = "\033[31m"
+    GREEN = "\033[32m"
+    YELLOW = "\033[33m"
+    BLUE = "\033[34m"
+    MAGENTA = "\033[35m"
+    PINK = "\033[95m"
+    CYAN = "\033[36m"
+    WHITE = "\033[37m"
+    
+    BOLD = "\033[1m"
+    UNDERLINE = "\033[4m"
+    RESET = "\033[0m"
 
 
 class Logger:
-    # TODO: implement a debug logger and use argparse to only debug print when --debug is passed
-    ...
+    def __init__(self, debug=False) -> None:
+        self.debug = debug
+    
+    def print_debug(self, msg : str, end="\n") -> None:
+        if not self.debug:
+            return
+
+        print(msg, end=end)
+
+
+logger = Logger()
 
 creation_flags = 0
 if sys.platform == "win32":
@@ -41,8 +64,8 @@ def run_tool(args : list[str]) -> subprocess.Popen:
     ):
         env.pop(variable, None)
 
-    if len(args) <= 0:
-        print(f"\033[96m TOOLS: executing {args[0]} via subprocess\033[00m")
+    if len(args) > 0:
+        logger.print_debug(f"{Color.CYAN} TOOLS: executing {args[0]} via subprocess{Color.RESET}")
 
     return subprocess.Popen(
         args,

@@ -1,6 +1,6 @@
 /* This is actually a QSS file, almost equal to a CSS but for Qt*/
 
-QMainWindow, ResultsPage, QScrollArea, Settings {
+QMainWindow, ResultsPage, QScrollArea, Settings, QMessageBox {
     background-color: #222426;
 }
 
@@ -98,7 +98,7 @@ QToolButton, QPushButton {
 QToolButton:hover, QPushButton:hover {
     border: 2px solid #dddddd;
     background-color: #414548;
-
+    
     border-radius: 15px;
     border-bottom-left-radius: 15px;
     border-bottom-right-radius: 15px;
@@ -109,18 +109,18 @@ QToolButton:pressed, QPushButton:pressed {
     border-radius: 13px;
     border-bottom-left-radius: 13px;
     border-bottom-right-radius: 13px;
-
+    
     background-color: #2f3235;
-
+    
     margin: 2px 2px 2px 2px;
 }
 
 QToolButton:disabled, QPushButton:disabled {
     border: 1px solid #878585;
     border-radius: 10px;
-
+    
     background-color: #2f3235;
-
+    
     margin: 3px 3px 3px 3px;
 }
 
@@ -136,6 +136,29 @@ QToolButton:checked {
     border-bottom-right-radius: 0px;
 }
 
+QMessageBox QPushButton {
+    background-color: #2f3235;
+    font: 13px "Momo Trust Display";
+    border: 1px solid #dddddd;
+    color: white;
+    padding: 4px;
+    border-radius: 13px;
+}
+
+QMessageBox QPushButton:hover {
+    border-radius: 13px;
+    background-color: #414548;
+    padding: 1px;
+}
+QMessageBox QPushButton:pressed {
+    border-radius: 12px;
+    border: 1px solid #dddddd;
+    padding: 4px;
+    border-radius: 13px;
+    margin: 0px;
+}
+
+    
 QScrollArea {
     background-color: #222426;
 }
@@ -263,6 +286,7 @@ QFileDialog QPushButton:pressed {
     background-color: #2f3235;
     color: #ffffff;
     border-radius: 12px;
+    margin: 0px;
 }
 
 QFileDialog QHeaderView::section {

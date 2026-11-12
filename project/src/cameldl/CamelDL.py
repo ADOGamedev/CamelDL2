@@ -130,7 +130,7 @@ class CamelDL:
         self._download_state_manager.manage_downloads(process, line)
 
         if line:
-            print(f"\033[92m SPOTDL: {line}\033[00m", end="")
+            logger.print_debug(f"{Color.GREEN} SPOTDL: {line}{Color.RESET}", end="")
 
         match = re.search(r"Found (\d+) songs in", line)
         if match:
@@ -151,7 +151,7 @@ class CamelDL:
             handle_error = False
 
         if "AudioProviderError: YT-DLP download error" in line:
-            print(f"\033[91m CAMELDL: AudioProviderError: YT-DLP Error\033[00m")
+            logger.print_debug(f"{Color.PINK} CAMELDL: AudioProviderError: YT-DLP Error{Color.RESET}")
 
             line_match = re.search(r"https://music\.youtube\.com/\S+", line)
             if line_match:
@@ -214,3 +214,10 @@ class CamelDL:
             result.append([artist["name"] for artist in artists])
 
         return result
+
+    def is_any_download_active(self) -> bool:
+        for download in self.downloads:
+            if not download.finished:
+                return True
+        
+        return False

@@ -21,13 +21,13 @@ class DownloadErrorManager():
     def handle_audio_provider_error(self, url : str,) -> None:
         """If spotdl fails downloading the songs, yt-dlp and ffmpeg work together to try it"""
 
-        print("\033[94m ERROR HANDLER: handling AudioProviderError\033[00m")
+        logger.print_debug(f"{Color.PINK} ERROR HANDLER: handling AudioProviderError{Color.RESET}")
 
         file_name = self._execute_and_read_yt_dlp(url)
         file_title = self.__remove_file_extension(file_name)
         
         if self.error:
-            print("\033[91m ERROR HANDLER: error handling error \033[00m")
+            logger.print_debug(f"{Color.RED} ERROR HANDLER: error handling error{Color.RESET}")
             self.completed = True
             return 
             
