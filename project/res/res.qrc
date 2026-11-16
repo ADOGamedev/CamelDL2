@@ -15,6 +15,16 @@
     <file>images/old_cameldl.png</file>
     <file>images/down_arrow_disabled.png</file>
     <file>images/album_cover_placeholder.png</file>
+    <file>images/browsers/chrome.png</file>
+    <file>images/browsers/chromium.png</file>
+    <file>images/browsers/edge.png</file>
+    <file>images/browsers/firefox.png</file>
+    <file>images/browsers/opera.png</file>
+    <file>images/browsers/safari.png</file>
+    <file>images/browsers/vivaldi.png</file>
+    <file>images/browsers/whale.png</file>
+    <file>images/browsers/brave.png</file>
+    <file>images/browsers/none.png</file>
     <file>images/back_icon.png</file>
     <file>fonts/MomoTrustDisplay-Regular.ttf</file>
   </qresource>

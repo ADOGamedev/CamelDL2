@@ -1,5 +1,6 @@
 import json
 import multiprocessing
+from os import supports_bytes_environ
 import sys
 import platformdirs
 
@@ -14,6 +15,87 @@ from PySide6.QtWidgets import *
 import ui.res_rc
 
 
+class BrowsersPopup(QFrame):
+    browser_selected = Signal(str)
+
+    def __init__(self, parent, style="") -> None:
+        super().__init__(parent, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint | Qt.WindowType.NoDropShadowWindowHint)
+
+        self.style_sheet = style
+        self.setStyleSheet(style)
+        self.setMaximumHeight(400)
+
+        self.v_layout = QVBoxLayout()
+        self.v_layout.setSpacing(2)
+        self.v_layout.setContentsMargins(10, 10, 10, 10)
+        self.setLayout(self.v_layout)
+
+
+    def _add_browser(self, browser : str) -> None:
+        icon = None
+        try:
+            icon = QPixmap(f":/project/res/images/browsers/{browser}.png")
+        except:
+            icon = QPixmap(":/project/res/images/album_cover_placeholder.png")
+
+        button = QPushButton()
+        button.setProperty("class", "browser-popup-button")
+        button.setIcon(icon)
+        button.setText(f" {browser.capitalize()}")
+        button.clicked.connect(
+            lambda:
+                self.browser_selected.emit(browser)
+        )
+
+        self.v_layout.addWidget(button)
+
+
+class BrowsersComboBox(QComboBox):
+    supported_browsers = ["none", "brave", "chrome", "chromium", "edge", "firefox", "opera", "safari", "vivaldi", "whale"]
+    browser_selected = Signal(str)
+
+    def __init__(self, style="") -> None:
+        super().__init__()
+
+        self.setStyleSheet(style)
+
+        self.setEditable(True)
+        line_edit = self.lineEdit()
+        if line_edit is not None:
+            line_edit.setReadOnly(True)
+
+
+        self.custom_popup = BrowsersPopup(self, style)
+        self.custom_popup.browser_selected.connect(self._on_browser_selected)
+
+        for browser in self.supported_browsers:
+            self.custom_popup._add_browser(browser)
+
+        self.set_browser(self.supported_browsers[0])
+
+    def _on_browser_selected(self, browser : str) -> None:
+        self.set_browser(browser)
+    
+    def set_browser(self, browser : str) -> None:
+        self.setEditText(browser.capitalize())
+        self.browser_selected.emit(browser)
+        self.hidePopup()
+
+    def showPopup(self, /) -> None:
+        global_pos = self.mapToGlobal(QPoint(0, self.height()))
+        self.custom_popup.move(global_pos)
+
+        self.custom_popup.setFixedWidth(self.width())
+
+        self.custom_popup.show()
+        self.custom_popup.setFocus()
+
+    def hidePopup(self):
+        self.custom_popup.hide()
+        super().hidePopup()
+    
+
+
 class Settings(QWidget):
 
     settings = {
@@ -21,7 +103,8 @@ class Settings(QWidget):
         "max_download_tasks": 2,
         "search_results_limit": 20,
         "default_path": platformdirs.user_music_dir(),
-        "cookies_file": ""
+        "cookies_file": "",
+        "browser": "None"
     }
 
     def __init__(self, cameldl : CamelDL, style="") -> None:
@@ -37,9 +120,16 @@ class Settings(QWidget):
 
         self.main_layout = QVBoxLayout()
         self.main_layout.setSpacing(3)
-        self.main_layout.setContentsMargins(70, 70, 70, 70)
+        self.main_layout.setContentsMargins(40, 40, 40, 40)
 
         self.load_config()
+
+        note_label = QLabel("Note: settings are automatically saved when closed.")
+        note_label.setObjectName("note_label")
+        note_label.setStyleSheet(style + "\nQLabel#note_label {font-size: 11px; color: #8db7f1;}")
+
+        self.main_layout.addWidget(note_label)
+        self.main_layout.addSpacing(5)
 
         self._add_numeric_setting(
             title="SpotDL threads",
@@ -74,13 +164,22 @@ class Settings(QWidget):
             default=self.settings["search_results_limit"]
         )
 
-       
         self._add_file_path_setting(
             title="Default download path",
             info="The folder that will show up by default when you are about to download a song.",
             placeholder="Enter default download path",
             receiver=self._exec_select_default_path,
             default=self.settings["default_path"] 
+        )
+
+        self._add_browser_setting(
+            title="Browser",
+            info="The browser you use. This is for retrieving your cookies and thus authenticating you as a human.",
+            receiver=(
+                lambda browser:
+                    self._set_config("browser", browser)
+            ),
+            default=self.settings["browser"]
         )
 
         self._add_file_path_setting(
@@ -123,6 +222,20 @@ class Settings(QWidget):
         self.main_layout.addStretch()
 
 
+    def _add_browser_setting(self, title : str, info : str, receiver, default="") -> None:
+        self._add_setting_text(
+            title=title, 
+            info=info
+        )
+
+        combo_box = BrowsersComboBox(self.style_sheet)
+        combo_box.browser_selected.connect(receiver)
+        combo_box.set_browser(default)
+        self.main_layout.addWidget(combo_box)
+        self.main_layout.addStretch()
+
+
+
     def _exec_select_default_path(self, line_edit : QLineEdit, button : QToolButton) -> None:
         file_dialog = QFileDialog(self)
         file_dialog.setStyleSheet(self.style_sheet)
@@ -154,8 +267,6 @@ class Settings(QWidget):
         button.clearFocus()
         button.update()
          
-
-
     def _set_config(self, config_name : str, val) -> None:
         self.settings[config_name] = val
 
@@ -200,7 +311,7 @@ class Settings(QWidget):
         setting_label.setStyleSheet(self.style_sheet)
 
         setting_info = QLabel(info)
-        setting_info.setProperty("class", "secondary-label")
+        setting_info.setProperty("class", "secondary-label-2")
         setting_info.setStyleSheet(self.style_sheet)
 
         text_layout = QVBoxLayout()

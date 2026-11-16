@@ -82,7 +82,9 @@ if sys.platform == "win32":
     yt_dlp = bundled_bin("yt-dlp_windows.exe")
     ffmpeg = bundled_bin("ffmpeg_win.exe")
     spotdl = bundled_bin("spotdl_win/spotdl.exe")
+    deno = bundled_bin("deno.exe")
 else:
     yt_dlp = bundled_bin("yt-dlp_linux")
     ffmpeg = bundled_bin("ffmpeg_linux")
     spotdl = bundled_bin("spotdl-4.6.0-linux")
+    deno = bundled_bin("deno_linux")

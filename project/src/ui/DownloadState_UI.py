@@ -145,6 +145,9 @@ class DownloadsStatesMenu(QFrame):
             if widget:
                 widget.setParent(None)
         
+        self.adjustSize()
+        self.update()
+        
 
     def hideEvent(self, event) -> None:
         self.closed.emit()

@@ -84,10 +84,12 @@ class CamelDL:
 
         process = run_tool([
             spotdl, music.url,
-            "--cookie-file", self.cookies_file,
             "--preload",
+            "--bitrate", "disable",
+            "--lyrics",
             "--threads", str(self.spotdl_threads),
             "--ffmpeg", ffmpeg,
+            "--yt-dlp-args", "--cookies-from-browser firefox",
             "--output", path + "{title}"
         ])
 
