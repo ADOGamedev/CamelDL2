@@ -11,6 +11,7 @@ from cameldl.music_classes import *
 from cameldl.DownloadErrorManager import *
 from cameldl.DownloadStateManager import *
 from cameldl.tools import *
+from cameldl.Browsers import *
 
 
 class CamelDL:
@@ -22,6 +23,7 @@ class CamelDL:
     _download_state_manager = DownloadStateManager()
     spotdl_threads = 4
     cookies_file = ""
+    browser = ""
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
@@ -36,6 +38,9 @@ class CamelDL:
 
     def set_cookies_file(self, file_path : str) -> None:
         self.cookies_file = file_path
+    
+    def set_browser(self, browser : str) -> None:
+        self.browser = browser
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
         """Searches albums and songs based on the query, and returns a dict containing
@@ -81,17 +86,24 @@ class CamelDL:
         
     def _execute_spotdl(self, music : Music, path : str, download_state : DownloadState) -> None:
         """Uses subprocess to run spotdl with the url and output to path"""
-
-        process = run_tool([
-            spotdl, music.url,
+        args = [
+            spotdl,
+            music.url,
             "--preload",
             "--bitrate", "disable",
             "--lyrics",
             "--threads", str(self.spotdl_threads),
-            "--ffmpeg", ffmpeg,
-            "--yt-dlp-args", "--cookies-from-browser firefox",
-            "--output", path + "{title}"
-        ])
+            "--ffmpeg", ffmpeg
+        ]
+
+        if self.cookies_file:
+            args += ["--cookie-file", self.cookies_file]
+        elif self.browser != Browsers.none:
+            args += ["--yt-dlp-args", f"--cookies-from-browser {self.browser}"]
+
+        args += ["--output", f"{path}{{title}}"]
+
+        process = run_tool(args)
 
         download_state.process = process
 
@@ -171,7 +183,7 @@ class CamelDL:
     def _handle_spotdl_error(self, path : str, url : str) -> DownloadErrorManager:
         """Creates a DownloadErrorManager and handles the error. Returns the error manager"""
 
-        error_manager = DownloadErrorManager(path, cookies_file=self.cookies_file)
+        error_manager = DownloadErrorManager(path, cookies_file=self.cookies_file, browser=self.browser)
         error_manager.handle_audio_provider_error(url)
         return error_manager
     

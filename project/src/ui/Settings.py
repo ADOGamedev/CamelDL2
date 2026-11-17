@@ -7,6 +7,7 @@ import platformdirs
 from pathlib import Path
 
 from cameldl.CamelDL import *
+from cameldl.Browsers import *
 
 from PySide6.QtCore import *
 from PySide6.QtGui import *
@@ -15,89 +16,8 @@ from PySide6.QtWidgets import *
 import ui.res_rc
 
 
-class BrowsersPopup(QFrame):
-    browser_selected = Signal(str)
-
-    def __init__(self, parent, style="") -> None:
-        super().__init__(parent, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint | Qt.WindowType.NoDropShadowWindowHint)
-
-        self.style_sheet = style
-        self.setStyleSheet(style)
-        self.setMaximumHeight(400)
-
-        self.v_layout = QVBoxLayout()
-        self.v_layout.setSpacing(2)
-        self.v_layout.setContentsMargins(10, 10, 10, 10)
-        self.setLayout(self.v_layout)
-
-
-    def _add_browser(self, browser : str) -> None:
-        icon = None
-        try:
-            icon = QPixmap(f":/project/res/images/browsers/{browser}.png")
-        except:
-            icon = QPixmap(":/project/res/images/album_cover_placeholder.png")
-
-        button = QPushButton()
-        button.setProperty("class", "browser-popup-button")
-        button.setIcon(icon)
-        button.setText(f" {browser.capitalize()}")
-        button.clicked.connect(
-            lambda:
-                self.browser_selected.emit(browser)
-        )
-
-        self.v_layout.addWidget(button)
-
-
-class BrowsersComboBox(QComboBox):
-    supported_browsers = ["none", "brave", "chrome", "chromium", "edge", "firefox", "opera", "safari", "vivaldi", "whale"]
-    browser_selected = Signal(str)
-
-    def __init__(self, style="") -> None:
-        super().__init__()
-
-        self.setStyleSheet(style)
-
-        self.setEditable(True)
-        line_edit = self.lineEdit()
-        if line_edit is not None:
-            line_edit.setReadOnly(True)
-
-
-        self.custom_popup = BrowsersPopup(self, style)
-        self.custom_popup.browser_selected.connect(self._on_browser_selected)
-
-        for browser in self.supported_browsers:
-            self.custom_popup._add_browser(browser)
-
-        self.set_browser(self.supported_browsers[0])
-
-    def _on_browser_selected(self, browser : str) -> None:
-        self.set_browser(browser)
-    
-    def set_browser(self, browser : str) -> None:
-        self.setEditText(browser.capitalize())
-        self.browser_selected.emit(browser)
-        self.hidePopup()
-
-    def showPopup(self, /) -> None:
-        global_pos = self.mapToGlobal(QPoint(0, self.height()))
-        self.custom_popup.move(global_pos)
-
-        self.custom_popup.setFixedWidth(self.width())
-
-        self.custom_popup.show()
-        self.custom_popup.setFocus()
-
-    def hidePopup(self):
-        self.custom_popup.hide()
-        super().hidePopup()
-    
-
 
 class Settings(QWidget):
-
     settings = {
         "spotdl_threads": 4,
         "max_download_tasks": 2,
@@ -177,7 +97,8 @@ class Settings(QWidget):
             info="The browser you use. This is for retrieving your cookies and thus authenticating you as a human.",
             receiver=(
                 lambda browser:
-                    self._set_config("browser", browser)
+                    (self._set_config("browser", browser),
+                     self.cameldl.set_browser(browser))
             ),
             default=self.settings["browser"]
         )

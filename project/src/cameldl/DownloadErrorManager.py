@@ -1,10 +1,11 @@
 import re
 import subprocess
-import os
 
 from ytmusicapi import YTMusic
 
 from cameldl.tools import *
+from cameldl.Browsers import *
+
 
 class DownloadErrorManager():
     _MAX_YT_DLP_RETRIES = 3
@@ -12,9 +13,10 @@ class DownloadErrorManager():
     completed = False
     error = False
 
-    def __init__(self, path : str, cookies_file="") -> None:
+    def __init__(self, path : str, cookies_file="", browser="") -> None:
         self._download_path = path
         self.cookies_file = cookies_file
+        self.browser = browser
 
 
     def handle_audio_provider_error(self, url : str,) -> None:
@@ -59,16 +61,23 @@ class DownloadErrorManager():
             clean_title = re.sub(r'[<>:"/\\|?*]', "", title)
             format = f"{self._download_path}/{clean_title}.%(ext)s"
 
-        return run_tool([
+        args = [
             yt_dlp, url,
             "-x",
             "--audio-format", "mp3",
-            "--cookies-from-browser", "firefox",
             "--js-runtimes", f"deno:{deno}",
             "--embed-metadata", "--embed-thumbnail",
-            "--ffmpeg-location", ffmpeg,
-            "-o", format        
-        ])
+            "--ffmpeg-location", ffmpeg, 
+        ]
+
+        if self.cookies_file:
+            args += ["--cookies", self.cookies_file]
+        elif self.browser != Browsers.none:
+            args += ["--cookies-from-browser", {self.browser}]
+
+        args += ["-o", format]
+
+        return run_tool(args)
     
 
     def __get_song_title_from_url(self, url : str) -> str:
