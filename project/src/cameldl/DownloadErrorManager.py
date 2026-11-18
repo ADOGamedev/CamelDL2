@@ -72,7 +72,7 @@ class DownloadErrorManager():
 
         if self.cookies_file:
             args += ["--cookies", self.cookies_file]
-        elif self.browser != Browsers.none:
+        elif self.browser and self.browser != Browsers.none:
             args += ["--cookies-from-browser", {self.browser}]
 
         args += ["-o", format]

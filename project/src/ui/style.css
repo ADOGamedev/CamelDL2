@@ -346,7 +346,7 @@ QSpinBox {
     border-radius: 7px 7px;
 
     padding: 5px 25px 5px 25px;
-    font: 15px "Momo Trust Display";
+    font: 13px "Momo Trust Display";
 }
 
 QSpinBox QLineEdit {
@@ -355,19 +355,19 @@ QSpinBox QLineEdit {
 
 QSpinBox::up-button,
 QSpinBox::down-button {
-    width: 18px;
+    width: 14px;
     color: white;
     border:  1px solid #7a7a7a;;
     background: #4c4f52;
-    padding: 2px;
+    padding: 1px;
 }
 
 QSpinBox::up-button:hover,
 QSpinBox::down-button:hover {
-    width: 18px;
+    width: 14px;
     border: 1px solid #9d9c9c;
     background: #5b5e61;
-    padding: 2px;
+    padding: 1px;
 }
 
 QSpinBox::up-button {
@@ -408,8 +408,8 @@ QComboBox::drop-down {
     subcontrol-position: top right;
     width: 25px;
     border-left: 1px solid #474849; 
-    border-top-right-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
     background-color: #2f3235;
 }
 
@@ -447,4 +447,42 @@ BrowsersPopup {
     border: none;
     font: 14px "Momo Trust Display";
     border-radius: 5px;
+}
+
+[class="checkeable-button"] {
+    background-color: #5a4242;
+    color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    outline: none;
+}
+
+[class="checkeable-button"]:hover {
+    background-color: #694d4d;
+    border: 1px solid #ffffff;
+    border-radius: 5px;
+}
+
+[class="checkeable-button"]:pressed {
+    background-color: #493535;
+    border: 1px solid #dddddd;
+    border-radius: 3px;
+}
+
+[class="checkeable-button"]:checked {
+    background-color: #7cb87f;
+    color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+}
+
+[class="checkeable-button"]:checked:hover {
+    background-color: #8bc98e;
+    border: 1px solid #ffffff;
+}
+
+[class="checkeable-button"]:checked:pressed {
+    background-color: #659968;
+    border: 1px solid #dddddd;
+    border-radius: 3px;
 }

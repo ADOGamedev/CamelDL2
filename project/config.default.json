@@ -4,5 +4,6 @@
     "search_results_limit": 20,
     "default_path": "",
     "cookies_file": "",
-    "browser": ""
+    "browser": "None",
+    "album_subfolder": true
 }

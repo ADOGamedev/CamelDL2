@@ -24,6 +24,7 @@ class CamelDL:
     spotdl_threads = 4
     cookies_file = ""
     browser = ""
+    album_subfolder = True
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
@@ -41,6 +42,9 @@ class CamelDL:
     
     def set_browser(self, browser : str) -> None:
         self.browser = browser
+    
+    def set_album_subfolder(self, val : bool) -> None:
+        self.album_subfolder = val
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
         """Searches albums and songs based on the query, and returns a dict containing
@@ -78,7 +82,10 @@ class CamelDL:
         self._download_state_manager.add_download_state(download_state)
         self.downloads = self._download_state_manager.downloads
 
-        path += "/" + music.album + "/"
+        path += "/"
+        if self.album_subfolder:
+            path += music.album + "/"
+
         self._executor.submit(self._execute_spotdl, music, path, download_state)
 
         return download_state
@@ -98,7 +105,7 @@ class CamelDL:
 
         if self.cookies_file:
             args += ["--cookie-file", self.cookies_file]
-        elif self.browser != Browsers.none:
+        elif self.browser and self.browser != Browsers.none:
             args += ["--yt-dlp-args", f"--cookies-from-browser {self.browser}"]
 
         args += ["--output", f"{path}{{title}}"]

@@ -7,13 +7,13 @@ import platformdirs
 from pathlib import Path
 
 from cameldl.CamelDL import *
-from cameldl.Browsers import *
 
 from PySide6.QtCore import *
 from PySide6.QtGui import *
 from PySide6.QtWidgets import *
 
 import ui.res_rc
+from ui.Browsers_UI import *
 
 
 
@@ -24,7 +24,8 @@ class Settings(QWidget):
         "search_results_limit": 20,
         "default_path": platformdirs.user_music_dir(),
         "cookies_file": "",
-        "browser": "None"
+        "browser": "None",
+        "album_subfolder": True
     }
 
     def __init__(self, cameldl : CamelDL, style="") -> None:
@@ -92,6 +93,12 @@ class Settings(QWidget):
             default=self.settings["default_path"] 
         )
 
+        self._add_checkbox_setting(
+            title="Make album subfolder",
+            info="Controls if a folder with the album's name should be created inside the download path.",
+            receiver=lambda val: cameldl.set_album_subfolder(val),
+            default=self.settings["album_subfolder"]     
+        )
         self._add_browser_setting(
             title="Browser",
             info="The browser you use. This is for retrieving your cookies and thus authenticating you as a human.",
@@ -140,6 +147,43 @@ class Settings(QWidget):
         path_layout.addWidget(path_button)
 
         self.main_layout.addLayout(path_layout)
+        self.main_layout.addStretch()
+
+
+    def _add_checkbox_setting(self, title : str, info : str, receiver, default=True) -> None:
+        self._add_setting_text(
+            title=title, 
+            info=info
+        )
+
+        checkbox = QPushButton()
+        checkbox.setProperty("class", "checkeable-button")
+        checkbox.setCheckable(True)
+        checkbox.setChecked(default)
+
+        # I had to put behaviour both in toggled and pressed to make sure the button behaves correctly
+        # even when you click it right in the border.
+        checkbox.toggled.connect(
+            lambda: (
+                checkbox.blockSignals(True),
+                checkbox.setChecked(not checkbox.isChecked()),
+                checkbox.blockSignals(False),
+            )
+        )
+        checkbox.pressed.connect(
+            lambda: (           
+                checkbox.blockSignals(True),
+                checkbox.setChecked(not checkbox.isChecked()),
+                checkbox.blockSignals(False),
+                receiver(checkbox.isChecked())
+            )
+        )
+        
+        checkbox.setFixedSize(15, 15)
+        checkbox.setContentsMargins(0, 0, 0, 0)
+        checkbox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+        self.main_layout.addWidget(checkbox)
         self.main_layout.addStretch()
 
 
@@ -215,7 +259,7 @@ class Settings(QWidget):
         setting_spinbox.setRange(value_range[0], value_range[1])
         setting_spinbox.setStyleSheet(self.style_sheet)
         setting_spinbox.setFixedWidth(80)
-        setting_spinbox.setFixedHeight(30)
+        setting_spinbox.setFixedHeight(24)
         setting_spinbox.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         setting_spinbox.valueChanged.connect(
