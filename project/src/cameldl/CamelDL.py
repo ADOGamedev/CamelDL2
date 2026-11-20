@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import subprocess
 import re
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import non_hierarchical, urlsplit, parse_qs
 
 from ytmusicapi import YTMusic
 from cameldl.music_classes import *
@@ -12,6 +12,7 @@ from cameldl.DownloadErrorManager import *
 from cameldl.DownloadStateManager import *
 from cameldl.tools import *
 from cameldl.Browsers import *
+from cameldl.Settings import *
 
 
 class CamelDL:
@@ -21,30 +22,15 @@ class CamelDL:
     _ytmusic = YTMusic()
     downloads : list[DownloadState] = []
     _download_state_manager = DownloadStateManager()
-    spotdl_threads = 4
-    cookies_file = ""
-    browser = ""
-    album_subfolder = True
 
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
-
-
-    def set_max_download_tasks(self, max_download_tasks : int) -> None:
+    
+    # TODO: automatically update max download tasks when I modifi the settings
+    def update_max_download_tasks(self, max_download_tasks : int) -> None:
         self._executor.shutdown(wait=True)
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
 
-    def set_spotdl_threads(self, spotdl_threads : int) -> None:
-        self.spotdl_threads = spotdl_threads
-
-    def set_cookies_file(self, file_path : str) -> None:
-        self.cookies_file = file_path
-    
-    def set_browser(self, browser : str) -> None:
-        self.browser = browser
-    
-    def set_album_subfolder(self, val : bool) -> None:
-        self.album_subfolder = val
 
     def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
         """Searches albums and songs based on the query, and returns a dict containing
@@ -83,7 +69,7 @@ class CamelDL:
         self.downloads = self._download_state_manager.downloads
 
         path += "/"
-        if self.album_subfolder:
+        if settings.get_config("album_subfolder"):
             path += music.album + "/"
 
         self._executor.submit(self._execute_spotdl, music, path, download_state)
@@ -99,14 +85,17 @@ class CamelDL:
             "--preload",
             "--bitrate", "disable",
             "--lyrics",
-            "--threads", str(self.spotdl_threads),
+            "--threads", str(settings.get_config("spotdl_threads")),
             "--ffmpeg", ffmpeg
         ]
 
-        if self.cookies_file:
-            args += ["--cookie-file", self.cookies_file]
-        elif self.browser and self.browser != Browsers.none:
-            args += ["--yt-dlp-args", f"--cookies-from-browser {self.browser}"]
+        cookies_file = settings.get_config("cookies_file")
+        browser = settings.get_config("browser")
+
+        if cookies_file:
+            args += ["--cookie-file", cookies_file]
+        elif browser and browser != Browsers.none:
+            args += ["--yt-dlp-args", f"--cookies-from-browser {browser}"]
 
         args += ["--output", f"{path}{{title}}"]
 
@@ -190,7 +179,7 @@ class CamelDL:
     def _handle_spotdl_error(self, path : str, url : str) -> DownloadErrorManager:
         """Creates a DownloadErrorManager and handles the error. Returns the error manager"""
 
-        error_manager = DownloadErrorManager(path, cookies_file=self.cookies_file, browser=self.browser)
+        error_manager = DownloadErrorManager(path, cookies_file=settings.get_config("cookies_file"), browser=settings.get_config("browser"))
         error_manager.handle_audio_provider_error(url)
         return error_manager
     

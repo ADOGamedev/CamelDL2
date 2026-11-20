@@ -10,7 +10,7 @@ import ui.res_rc
 
 from cameldl.CamelDL import *
 from ui.DownloadState_UI import *
-from ui.Settings import *
+from ui.Settings_UI import *
 from ui.Worker import *
 from ui.ResultsPage import *
 
@@ -35,7 +35,7 @@ class CamelDL_App(QMainWindow):
         self.results_page = ResultsPage(self.style_sheet)
         self.results_page.download_music.connect(self._on_download_music_pressed)
 
-        self.settings = Settings(self.cameldl, self.style_sheet)
+        self.settings = SettingsWidget(style=self.style_sheet)
 
         shortcut = QShortcut(self)
         shortcut.setKey("Esc")
@@ -165,12 +165,12 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_search_bar_return_pressed(self) -> None:
-        self.results_page.reset(self.settings.settings["search_results_limit"])
+        self.results_page.reset(settings.get_config("search_results_limit"))
 
         self.search_worker = Worker(
             self.cameldl.make_full_search,
             self.search_bar.text(),
-            limit=self.settings.settings["search_results_limit"]
+            limit=settings.get_config("search_results_limit")
         )
         self.search_worker.signals.finished.connect(self._on_search_finished)
         self.threadpool.start(self.search_worker)
@@ -198,7 +198,7 @@ class CamelDL_App(QMainWindow):
 
     def _exec_select_directory(self) -> None|str:
         file_dialog = QFileDialog(self)
-        file_dialog.setDirectory(self.settings.settings["default_path"])
+        file_dialog.setDirectory(settings.get_config("default_path"))
         file_dialog.setStyleSheet(self.style_sheet)
         file_dialog.setFileMode(QFileDialog.Directory) # type: ignore
         file_dialog.setOption(QFileDialog.ShowDirsOnly, True) # type: ignore

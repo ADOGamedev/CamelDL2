@@ -1,6 +1,6 @@
 /* This is actually a QSS file, almost equal to a CSS but for Qt*/
 
-QMainWindow, ResultsPage, QScrollArea, Settings, QMessageBox {
+QMainWindow, ResultsPage, QScrollArea, SettingsWidget, QMessageBox {
     background-color: #222426;
 }
 
