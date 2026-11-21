@@ -35,7 +35,8 @@ class CamelDL_App(QMainWindow):
         self.results_page = ResultsPage(self.style_sheet)
         self.results_page.download_music.connect(self._on_download_music_pressed)
 
-        self.settings = SettingsWidget(style=self.style_sheet)
+        self.settings_widget = SettingsWidget(style=self.style_sheet)
+        self.settings_widget.max_download_tasks_changed.connect(self.cameldl.update_max_download_tasks)
 
         shortcut = QShortcut(self)
         shortcut.setKey("Esc")
@@ -74,8 +75,10 @@ class CamelDL_App(QMainWindow):
         transformation_mode = Qt.TransformationMode.SmoothTransformation
         rand = random.random()
 
-        if datetime.now(timezone.utc).month == 12:
+        if datetime.now(timezone.utc).month == 11:
             logo = QPixmap(":/project/res/images/xmas_cameldl.svg")
+        if datetime.now(timezone.utc).month == 10:
+            logo = QPixmap(":/project/res/images/hallowing_cameldl.svg")
         if rand > 0.98:
             logo = QPixmap(":/project/res/images/pixel_cameldl.png")
             transformation_mode = Qt.TransformationMode.FastTransformation
@@ -150,7 +153,7 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_settings_button_pressed(self) -> None:
-        self.settings.show()
+        self.settings_widget.show()
     
 
     def _on_back_button_pressed(self) -> None:

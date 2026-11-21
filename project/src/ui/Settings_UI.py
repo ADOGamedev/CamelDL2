@@ -19,6 +19,8 @@ from ui.Browsers_UI import *
 
 
 class SettingsWidget(QWidget):
+    max_download_tasks_changed = Signal(int)
+
     def __init__(self, style="") -> None:
         super().__init__()
 
@@ -26,7 +28,7 @@ class SettingsWidget(QWidget):
         self.setStyleSheet(style)
 
         self.main_layout = QVBoxLayout()
-        self.main_layout.setSpacing(3)
+        self.main_layout.setSpacing(5)
         self.main_layout.setContentsMargins(40, 40, 40, 40)
 
         note_label = QLabel("Note: settings are automatically saved when closed.")
@@ -54,6 +56,7 @@ class SettingsWidget(QWidget):
             value_range=(1, 99),
             receiver=
                 lambda value: (
+                    self.max_download_tasks_changed.emit(value),
                     settings.set_config("max_download_tasks", value),
                 ),
             default=settings.get_config("max_download_tasks")
@@ -98,7 +101,19 @@ class SettingsWidget(QWidget):
             default=settings.get_config("cookies_file")
         )
 
-        self.setLayout(self.main_layout)
+        scroll_widget = QWidget()
+        scroll_widget.setProperty("class", "scroll-widget")
+        scroll_widget.setLayout(self.main_layout)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidget(scroll_widget)
+
+        dummy_layout = QVBoxLayout()
+        dummy_layout.setContentsMargins(0, 0, 0, 0)
+        dummy_layout.addWidget(scroll_area)
+        
+        self.setLayout(dummy_layout)
+
 
     
     def _add_file_path_setting(self, title : str, info : str, placeholder : str, receiver, default="") -> None:
@@ -126,7 +141,7 @@ class SettingsWidget(QWidget):
         path_layout.addWidget(path_button)
 
         self.main_layout.addLayout(path_layout)
-        self.main_layout.addStretch()
+        self.main_layout.addSpacing(13)
 
 
     def _add_checkbox_setting(self, title : str, info : str, receiver, default=True) -> None:
@@ -140,8 +155,8 @@ class SettingsWidget(QWidget):
         checkbox.setCheckable(True)
         checkbox.setChecked(default)
 
-        # I had to put behaviour both in toggled and pressed to make sure the button behaves correctly
-        # even when you click it right in the border.
+        # I had to connect both signals (toggled and pressed) to make sure the 
+        # button behaves correctly even when you click it in the border.
         checkbox.toggled.connect(
             lambda: (
                 checkbox.blockSignals(True),
@@ -163,7 +178,7 @@ class SettingsWidget(QWidget):
         checkbox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         self.main_layout.addWidget(checkbox)
-        self.main_layout.addStretch()
+        self.main_layout.addSpacing(13)
 
 
     def _add_browser_setting(self, title : str, info : str, receiver, default="") -> None:
@@ -176,7 +191,7 @@ class SettingsWidget(QWidget):
         combo_box.browser_selected.connect(receiver)
         combo_box.set_browser(default)
         self.main_layout.addWidget(combo_box)
-        self.main_layout.addStretch()
+        self.main_layout.addSpacing(13)
 
 
 
@@ -243,7 +258,7 @@ class SettingsWidget(QWidget):
         )
 
         self.main_layout.addWidget(setting_spinbox)
-        self.main_layout.addStretch()
+        self.main_layout.addSpacing(13)
 
     
     def _add_setting_text(self, title : str, info : str) -> None:
@@ -261,7 +276,6 @@ class SettingsWidget(QWidget):
         text_layout.addWidget(setting_info)
 
         self.main_layout.addLayout(text_layout)
-        self.main_layout.addSpacing(5)
 
 
     def _on_value_changed(self, value : int, value_range : tuple, receiver, setting_spinbox : QSpinBox):

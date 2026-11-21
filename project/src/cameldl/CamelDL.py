@@ -26,7 +26,7 @@ class CamelDL:
     def __init__(self, max_download_tasks=2):
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
     
-    # TODO: automatically update max download tasks when I modifi the settings
+
     def update_max_download_tasks(self, max_download_tasks : int) -> None:
         self._executor.shutdown(wait=True)
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
