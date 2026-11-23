@@ -1,8 +1,7 @@
 import json
 import multiprocessing
-from os import supports_bytes_environ
 import sys
-import platformdirs
+import shutil
 
 from pathlib import Path
 
@@ -20,6 +19,9 @@ from ui.Browsers_UI import *
 
 class SettingsWidget(QWidget):
     max_download_tasks_changed = Signal(int)
+    valid_cookies = True
+    cookies_line_edit = None
+    cookies_changed = False
 
     def __init__(self, style="") -> None:
         super().__init__()
@@ -97,8 +99,9 @@ class SettingsWidget(QWidget):
             title="Cookies file location",
             info="Used to reduce rate limitations and make downloads more likely to be successful.",
             placeholder="Enter cookies file location",
-            receiver=self._exec_select_cookies,
-            default=settings.get_config("cookies_file")
+            receiver=self._on_select_cookies,
+            default=settings.get_config("cookies_file"),
+            cookies=True
         )
 
         scroll_widget = QWidget()
@@ -116,7 +119,7 @@ class SettingsWidget(QWidget):
 
 
     
-    def _add_file_path_setting(self, title : str, info : str, placeholder : str, receiver, default="") -> None:
+    def _add_file_path_setting(self, title : str, info : str, placeholder : str, receiver, default="", cookies=False) -> None:
         self._add_setting_text(
             title=title, 
             info=info
@@ -136,12 +139,19 @@ class SettingsWidget(QWidget):
         path_button.setIconSize(QSize(15, 15))
         path_button.setFixedSize(23, 23)
         path_button.pressed.connect(lambda: receiver(path_line_edit, path_button))
+        path_line_edit.editingFinished.connect(lambda: receiver(path_line_edit, None))
 
         path_layout.addWidget(path_line_edit)
         path_layout.addWidget(path_button)
 
         self.main_layout.addLayout(path_layout)
         self.main_layout.addSpacing(13)
+
+        if cookies:
+            self.cookies_line_edit = path_line_edit
+            path_line_edit.textChanged.connect(
+                lambda: setattr(self, "cookies_changed", True)
+            )
 
 
     def _add_checkbox_setting(self, title : str, info : str, receiver, default=True) -> None:
@@ -212,35 +222,76 @@ class SettingsWidget(QWidget):
         button.update()
     
 
-    def _exec_select_cookies(self, line_edit : QLineEdit, button : QToolButton) -> None:
-        file_dialog = QFileDialog(self)
-        file_dialog.setStyleSheet(self.style_sheet)
-        file_dialog.setOption(QFileDialog.DontUseNativeDialog, False) # type: ignore
-        
-        if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
-            selected_path = file_dialog.selectedFiles()[0]
-            line_edit.setText(selected_path)
-            settings.set_config("cookies_file", selected_path)
+    def _on_select_cookies(self, line_edit : QLineEdit, button : QToolButton | None) -> None:
+        if button is not None:
+            file_dialog = QFileDialog(self)
+            file_dialog.setStyleSheet(self.style_sheet)
+            file_dialog.setOption(QFileDialog.DontUseNativeDialog, False) # type: ignore
 
-        button.setDown(False)
-        button.clearFocus()
-        button.update()
-         
+            if file_dialog.exec() == QFileDialog.Accepted: # type: ignore
+                selected_path = file_dialog.selectedFiles()[0]
+                line_edit.setText(selected_path)
+
+        cookies_path = line_edit.text().strip()
+
+        if not cookies_path:
+            self.valid_cookies = True
+        elif os.path.isfile(cookies_path):
+            shutil.copyfile(cookies_path, settings.COOKIES_FILE)
+            self._popup_cookies_info()
+            self.valid_cookies = self._validate_cookies()
+        else:
+            self.valid_cookies = False
+
+        if button:
+            button.setDown(False)
+            button.clearFocus()
+            button.update()
+    
+
+    def _validate_cookies(self) -> bool:
+        args = [yt_dlp]
+
+        if os.path.exists(settings.COOKIES_FILE):
+            args += ["--cookies", str(settings.COOKIES_FILE)]
+
+        process = run_tool(args)
+        if process is None or process.stdout is None:
+            return True
+
+        valid = True
+        for line in iter(process.stdout.readline, ""):
+            if line:
+                if "ERROR" in line or "WARNING" in line:
+                    valid = False
+        
+        return valid
+
+    def _popup_cookies_error(self) -> bool:
+        dlg = QMessageBox(self)
+        dlg.setWindowTitle("Invalid cookies!")
+        dlg.setText("The cookies file you entered does not exist or it's broken. Discard cookie file?")
+        dlg.setStandardButtons(QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Discard)
+        dlg.setIcon(QMessageBox.Icon.Critical)
+
+        button = dlg.exec()
+
+        return button == QMessageBox.StandardButton.Discard
+
+    def _popup_cookies_info(self) -> bool:
+        dlg = QMessageBox(self)
+        dlg.setWindowTitle("Cookies copied into a separate file.")
+        dlg.setText("The cookies where copied to a separate file.")
+        dlg.setIcon(QMessageBox.Icon.Information)
+
+        button = dlg.exec()
+
+        return button == QMessageBox.StandardButton.Ok
 
     def _resource_path(self, name : str) -> Path:
         base = Path(getattr(sys, "_MEIPASS", Path(__file__)).resolve().parents[2])
 
         return base / name
-
-
-    def _config_dir(self) -> Path:
-        if sys.platform == "win32":
-            base = Path(os.getenv("APPDATA", Path.home() / "AppData" / "Roaming"))
-        else:
-            base = Path.home() / ".config"
-        
-        return base / "ADOGames" / "CamelDL"
-    
 
     def _add_numeric_setting(self, title : str, info : str, value_range : tuple, receiver, default=1) -> None:
         self._add_setting_text(title, info)
@@ -311,5 +362,19 @@ class SettingsWidget(QWidget):
     
     
     def closeEvent(self, event: QCloseEvent) -> None:
+        if self.cookies_changed and self.cookies_line_edit:
+            self.valid_cookies = not self.cookies_line_edit.text() or self._validate_cookies()
+            self.cookies_changed = False
+
+        if not self.valid_cookies:
+            ignore_event = self._popup_cookies_error()
+            if ignore_event and self.cookies_line_edit:
+                self.cookies_line_edit.setText("")
+                self._on_select_cookies(self.cookies_line_edit, None)
+            if not ignore_event:
+                event.ignore()
+                return
+    
         settings.save_config()
+        event.accept()
     

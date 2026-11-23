@@ -89,11 +89,10 @@ class CamelDL:
             "--ffmpeg", ffmpeg
         ]
 
-        cookies_file = settings.get_config("cookies_file")
         browser = settings.get_config("browser")
 
-        if cookies_file:
-            args += ["--cookie-file", cookies_file]
+        if os.path.exists(settings.COOKIES_FILE):
+            args += ["--cookie-file", str(settings.COOKIES_FILE)]
         elif browser and browser != Browsers.none:
             args += ["--yt-dlp-args", f"--cookies-from-browser {browser}"]
 

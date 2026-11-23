@@ -12,14 +12,17 @@ class Settings():
         "max_download_tasks": 2,
         "search_results_limit": 20,
         "default_path": platformdirs.user_music_dir(),
-        "cookies_file": "",
         "browser": "None",
         "album_subfolder": True
     }
 
 
     def __init__(self) -> None:
-        self.CONFIG_PATH = self._config_dir() / "config.json"
+        config_dir = self._config_dir()
+        
+        self.CONFIG_PATH = config_dir / "config.json"
+        # I use a fixed location for cookies. When the user selects their cookies file it get copied into config_dir/cookies.txt
+        self.COOKIES_FILE = config_dir / "cookies.txt"
         self.DEFAULT_CONFIG_PATH = self._resource_path("config.default.json")
 
         self.load_config()

@@ -75,7 +75,7 @@ class CamelDL_App(QMainWindow):
         transformation_mode = Qt.TransformationMode.SmoothTransformation
         rand = random.random()
 
-        if datetime.now(timezone.utc).month == 11:
+        if datetime.now(timezone.utc).month == 12:
             logo = QPixmap(":/project/res/images/xmas_cameldl.svg")
         if datetime.now(timezone.utc).month == 10:
             logo = QPixmap(":/project/res/images/hallowing_cameldl.svg")

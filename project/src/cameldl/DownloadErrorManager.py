@@ -5,6 +5,7 @@ from ytmusicapi import YTMusic
 
 from cameldl.tools import *
 from cameldl.Browsers import *
+from cameldl.Settings import *
 
 
 class DownloadErrorManager():
@@ -70,8 +71,8 @@ class DownloadErrorManager():
             "--ffmpeg-location", ffmpeg, 
         ]
 
-        if self.cookies_file:
-            args += ["--cookies", self.cookies_file]
+        if os.path.exists(settings.COOKIES_FILE):
+            args += ["--cookies", settings.COOKIES_FILE]
         elif self.browser and self.browser != Browsers.none:
             args += ["--cookies-from-browser", {self.browser}]
 
