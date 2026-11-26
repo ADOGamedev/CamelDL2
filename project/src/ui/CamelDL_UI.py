@@ -168,11 +168,20 @@ class CamelDL_App(QMainWindow):
 
 
     def _on_search_bar_return_pressed(self) -> None:
+        query = self.search_bar.text()
+        if query.startswith("https://music.youtube.com/"):
+            music = self.cameldl.url_to_music(query)
+            if music:
+                print("yes")
+                self._on_download_music_pressed(music)
+
+            return
+
         self.results_page.reset(settings.get_config("search_results_limit"))
 
         self.search_worker = Worker(
             self.cameldl.make_full_search,
-            self.search_bar.text(),
+            query,
             limit=settings.get_config("search_results_limit")
         )
         self.search_worker.signals.finished.connect(self._on_search_finished)
