@@ -172,7 +172,6 @@ class CamelDL_App(QMainWindow):
         if query.startswith("https://music.youtube.com/"):
             music = self.cameldl.url_to_music(query)
             if music:
-                print("yes")
                 self._on_download_music_pressed(music)
 
             return

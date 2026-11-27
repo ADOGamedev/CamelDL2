@@ -66,7 +66,7 @@ def run_tool(args : list[str]) -> subprocess.Popen:
 
     if len(args) > 0:
         logger.print_debug(f"{Color.CYAN} TOOLS: executing {args[0]} via subprocess{Color.RESET}")
-        logger.print_debug(f"{Color.CYAN} TOOLS: {" ".join(args)}")
+        logger.print_debug(f'{Color.CYAN} TOOLS: {" ".join(args)} {Color.RESET}')
 
     return subprocess.Popen(
         args,

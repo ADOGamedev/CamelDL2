@@ -1,12 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
+import json
 import subprocess
 import re
 from urllib.parse import non_hierarchical, urlparse, urlsplit, parse_qs
 
-from ytmusicapi import YTMusic
-import ytmusicapi
+from ytmusicapi import YTMusic, ytmusic
 from cameldl.music_classes import *
 
 from cameldl.DownloadErrorManager import *
@@ -79,44 +79,44 @@ class CamelDL:
         list_id = params.get("list", [None])[0]
 
         if video_id:
-            song = self._ytmusic.get_song(video_id)
             watch_data = self._ytmusic.get_watch_playlist(videoId=video_id)
             if not watch_data:
                 return None
 
-            tracks = watch_data.get("tracks")
-            title = ""
-            if tracks:
-                title = tracks[0].get("title", "") # type: ignore
-
-            print(tracks[0])
-            artists = []
-            for artist in tracks[0].get("artists"): # type: ignore
-                artists.append(artist.get("name"))
-
-            music = Song(
-                video_id, title, tracks[0].get("album").get("name"), # type: ignore
-                tracks[0].get("thumbnail")[0].get("url"), artists # type: ignore
-            )
-
-            """tracks = watch_data.get("tracks", [])
-            if tracks:
-                album_info = tracks[0].get("album")
-                if album_info and album_info.get("id"):
-                    album = self._ytmusic.get_album(album_info["id"])
-                    thumbnails = album.get("thumbnails", [])
-                    album_cover = thumbnails[-1]["url"] if thumbnails else ""
-
-                    music.album = album.get("title", "")
-                    music.album_cover = album_cover"""
-
-            return music
+            return self._song_from_watch_data(video_id, watch_data)
 
         if list_id:
-            album = self._ytmusic.get_album(list_id)
-            return self._music_list_from_search_results([album], "albums")[0]
+            browse_id = self._ytmusic.get_album_browse_id(list_id)
+            if not browse_id:
+                return None
+
+            album_info = self._ytmusic.get_album(browse_id)
+            music = self._music_list_from_search_results([album_info], filter="albums")[0]
+            music.url = f"https://music.youtube.com/playlist?list={list_id}"
+            return music
 
         return None
+
+
+    def _song_from_watch_data(self, id : str, watch_data : dict) -> Song | None:
+        tracks = watch_data.get("tracks")
+        if not tracks:
+            return None
+            
+        title = ""
+        if tracks:
+            title = tracks[0].get("title", "")
+
+        artists = []
+        for artist in tracks[0].get("artists"):
+            artists.append(artist.get("name"))
+
+        song = Song(
+            id, title, tracks[0].get("album").get("name"),
+            tracks[0].get("thumbnail")[0].get("url"), artists, len(tracks)
+        )
+
+        return song
 
 
     def _music_list_from_search_results(self, search_results : list, filter : SearchFilter) -> list[Music]:
@@ -189,6 +189,7 @@ class CamelDL:
         
         line = process.stdout.readline()
 
+        print("MANAGE DOWNLOADS")
         self._download_state_manager.manage_downloads(process, line)
 
         if line:

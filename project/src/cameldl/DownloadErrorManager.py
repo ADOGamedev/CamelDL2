@@ -23,9 +23,9 @@ class DownloadErrorManager():
     def handle_audio_provider_error(self, url : str,) -> None:
         """If spotdl fails downloading the songs, yt-dlp and ffmpeg work together to try it"""
 
-        self._execute_and_read_yt_dlp(url)
-
         logger.print_debug(f"{Color.PINK} ERROR HANDLER: handling AudioProviderError{Color.RESET}")
+
+        self._execute_and_read_yt_dlp(url)
         
         if self.error:
             logger.print_debug(f"{Color.RED} ERROR HANDLER: error handling error{Color.RESET}")
@@ -47,10 +47,13 @@ class DownloadErrorManager():
 
         for line in iter(yt_dlp_process.stdout.readline, ""):
             if line:
+                logger.print_debug(f"{Color.BLUE}YT-DLP: {line} {Color.RESET}", end="")
                 if "ERROR" in line:
                     logger.print_debug(f"{Color.RED} YT-DLP ERROR: {line} {Color.RESET}", end="")
                     self._execute_and_read_yt_dlp(url, retries + 1)
                     return
+        
+        self.completed = True
 
         
     def _execute_yt_dlp(self, url : str) -> subprocess.Popen:
@@ -74,7 +77,7 @@ class DownloadErrorManager():
         if os.path.exists(settings.COOKIES_FILE):
             args += ["--cookies", settings.COOKIES_FILE]
         elif self.browser and self.browser != Browsers.none:
-            args += ["--cookies-from-browser", {self.browser}]
+            args += ["--cookies-from-browser", self.browser]
 
         args += ["-o", format]
 
