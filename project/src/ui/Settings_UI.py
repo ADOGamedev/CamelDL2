@@ -42,8 +42,7 @@ class SettingsWidget(QWidget):
 
         self._add_numeric_setting(
             title="SpotDL threads",
-            info=("Controls how many songs will be downloaded simultaneously in a certain task.\n" + 
-                  "WARNING: if you use too many threads your IP might get blocked temporally."),
+            info=("Controls how many songs will be downloaded simultaneously in a certain task."),
             value_range=(1, multiprocessing.cpu_count()),
             receiver=
                 lambda value: (
@@ -80,6 +79,8 @@ class SettingsWidget(QWidget):
             default=settings.get_config("default_path")
         )
 
+        self.main_layout.addSpacing(13)
+
         self._add_checkbox_setting(
             title="Make album subfolder",
             info="Controls if a folder with the album's name should be created inside the download path.",
@@ -97,12 +98,22 @@ class SettingsWidget(QWidget):
 
         self._add_file_path_setting(
             title="Cookies file location",
-            info="Used to reduce rate limitations and make downloads more likely to be successful.",
+            info="Set the cookie file manually.",
             placeholder="Enter cookies file location",
             receiver=self._on_select_cookies,
-            default=settings.get_config("cookies_file"),
+            default="",
             cookies=True
         )
+
+        clear_cookies_button = QPushButton("Clear cookies file")
+        clear_cookies_button.setMinimumHeight(18)
+        clear_cookies_button.setMaximumWidth(200)
+        clear_cookies_button.setStyleSheet("""
+            QPushButton {font: 12px "Momo Trust Display"; border-radius: 9px; padding: 2px}
+            QPushButton:pressed {border-radius: 8px;}
+            """)
+        clear_cookies_button.pressed.connect(self._on_clear_cookies_button_pressed)
+        self.main_layout.addWidget(clear_cookies_button)
 
         scroll_widget = QWidget()
         scroll_widget.setProperty("class", "scroll-widget")
@@ -145,7 +156,6 @@ class SettingsWidget(QWidget):
         path_layout.addWidget(path_button)
 
         self.main_layout.addLayout(path_layout)
-        self.main_layout.addSpacing(13)
 
         if cookies:
             self.cookies_line_edit = path_line_edit
@@ -222,6 +232,20 @@ class SettingsWidget(QWidget):
         button.update()
     
 
+    def _on_clear_cookies_button_pressed(self) -> None:
+        if self.cookies_line_edit:
+            self.cookies_line_edit.setText("")
+        
+        try:
+            os.remove(settings.COOKIES_FILE)
+        except:
+            pass
+
+        self._popup_info(
+            "Cookies cleared", 
+            "The cookies file was successfully cleared."
+        )
+
     def _on_select_cookies(self, line_edit : QLineEdit, button : QToolButton | None) -> None:
         if button is not None:
             file_dialog = QFileDialog(self)
@@ -238,7 +262,10 @@ class SettingsWidget(QWidget):
             self.valid_cookies = True
         elif os.path.isfile(cookies_path):
             shutil.copyfile(cookies_path, settings.COOKIES_FILE)
-            self._popup_cookies_info()
+            self._popup_info(
+                "Cookies copied into a separate file.", 
+                "The cookies where copied to a separate file."
+            )
             self.valid_cookies = self._validate_cookies()
         else:
             self.valid_cookies = False
@@ -278,10 +305,10 @@ class SettingsWidget(QWidget):
 
         return button == QMessageBox.StandardButton.Discard
 
-    def _popup_cookies_info(self) -> bool:
+    def _popup_info(self, title="", text="") -> bool:
         dlg = QMessageBox(self)
-        dlg.setWindowTitle("Cookies copied into a separate file.")
-        dlg.setText("The cookies where copied to a separate file.")
+        dlg.setWindowTitle(title)
+        dlg.setText(text)
         dlg.setIcon(QMessageBox.Icon.Information)
 
         button = dlg.exec()

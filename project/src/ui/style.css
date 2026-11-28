@@ -92,6 +92,7 @@ QLineEdit:focus {
 
 
 QToolButton, QPushButton {
+    color: white;
     border: 1px solid #dddddd;
     border-radius: 15px;
     border-bottom-left-radius: 15px;

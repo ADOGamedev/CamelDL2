@@ -96,7 +96,7 @@ class CamelDL_App(QMainWindow):
         cameldl_logo.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum))
 
         self.search_bar = QLineEdit()
-        self.search_bar.setPlaceholderText("Enter song or album")
+        self.search_bar.setPlaceholderText("Enter song, album or YTMusic URL")
         self.search_bar.setFixedHeight(50)
         self.search_bar.setMinimumWidth(200)
         self.search_bar.returnPressed.connect(self._on_search_bar_return_pressed)
