@@ -63,8 +63,6 @@ class DownloadStateManager:
 
         error_manager = self.error_managers.get(process, None)
         if error_manager is not None:
-            print(f"STATE MANAGER: error_manager.completed = {error_manager.completed}")
-            print(f"STATE MANAGER: error_manager.error = {error_manager.error}")
             if error_manager.completed:
                 if not error_manager.error:
                     download_state.increment_downloaded_songs()
@@ -78,6 +76,6 @@ class DownloadStateManager:
         if song_just_downloaded or song_already_downloaded:
             download_state.increment_downloaded_songs()
         
-        if process.returncode is not None:
+        if process.poll() is not None:
             download_state.set_finished(True)
     

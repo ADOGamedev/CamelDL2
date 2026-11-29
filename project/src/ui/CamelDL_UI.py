@@ -13,6 +13,7 @@ from ui.DownloadState_UI import *
 from ui.Settings_UI import *
 from ui.Worker import *
 from ui.ResultsPage import *
+from ui.PathCollisionDialog import *
 
 
 class CamelDL_App(QMainWindow):
@@ -200,12 +201,35 @@ class CamelDL_App(QMainWindow):
         if not self.selected_directory:
             return
 
-        download_state = self.cameldl.download(music, self.selected_directory)
+        download_state = self._get_download_state(music, f"{self.selected_directory}/{music.album}/")
+        if not download_state:
+            return
+
         self.downloads_states_menu.add_download_state(download_state)
 
         self._show_downloads_states_menu()
-       
 
+    def _get_download_state(self, music : Music, path : str) -> DownloadState  | None:
+        """Get a valid download state for the music.
+        Returns a valid DownloadState or None if the recursion limit is hit."""
+
+        download_state = self.cameldl.download(music, path, False)
+        if not download_state:
+            new_path = self._popup_dir_collision(path, music)
+            if not new_path:
+                return None
+
+            return self._get_download_state(music, new_path)
+        
+        return download_state
+
+        
+    def _popup_dir_collision(self, path : str, music : Music) -> str | None:
+        dlg = PathCollisionDialog(path, music, self.style_sheet, self)
+        if not dlg.exec():
+            return None
+
+        return dlg.new_path
 
     def _exec_select_directory(self) -> None|str:
         file_dialog = QFileDialog(self)

@@ -1,7 +1,10 @@
+from abc import ABCMeta
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
-import json
+from mutagen import File
+from mutagen.id3 import ID3, ID3NoHeaderError, TXXX
+from pathlib import Path
 import subprocess
 import re
 from urllib.parse import non_hierarchical, urlparse, urlsplit, parse_qs
@@ -55,22 +58,68 @@ class CamelDL:
         return self._music_list_from_search_results(search_results, filter)
 
 
-    def download(self, music : Music, path : str) -> DownloadState:
-        """Adds download to the ThreadPoolExecutor"""
+    def download(self, music : Music, path : str, create_subfolder=True) -> DownloadState | None:
+        """Adds download to the ThreadPoolExecutor."""
+
+
+        path += "/"
+        if create_subfolder:
+            path += music.album + "/"
+        
+        directory = Path(path)
+        
+        if directory.is_dir():
+            logger.print_debug(f"{Color.YELLOW} CAMELDL: path already exists: {path} {Color.RESET}")
+            collision = self._handle_possible_path_collision(path, music)
+
+            if collision:
+                return None
+
+        path_directory = Path(path)
+        path_directory.mkdir(parents=True, exist_ok=True)
+
+        if path_directory.is_dir() and not any(path_directory.iterdir()):
+            with open(path + "album_id.txt", "w") as f:
+                f.write(music.album_id)
 
         download_state = DownloadState(None, music=music)
         self._download_state_manager.add_download_state(download_state)
         self.downloads = self._download_state_manager.downloads
 
-        path += "/"
-        if settings.get_config("album_subfolder"):
-            path += music.album + "/"
-
         self._executor.submit(self._execute_spotdl, music, path, download_state)
 
         return download_state
 
-    # TODO: implement this function to enter URLs directly on the search bar.
+    def _handle_possible_path_collision(self, path : str, music : Music) -> bool:
+        """Checks if you different albums collide in the same folder.
+        Return a bool indicating if there was a collision."""
+
+        if not Path(path).exists():
+            return False
+
+        other_album_id = ""
+        list_dir = os.listdir(path)
+        if len(list_dir) <= 0:
+            return False
+        
+        if Path(path + "album_id.txt").is_file():
+            with open(path + "album_id.txt", "r") as f:
+                other_album_id = f.read().strip()
+        else:
+            audio = ID3(path + list_dir[0])
+            audio_txxx_album_id = audio.get("TXXX:AlbumID")
+            if not audio_txxx_album_id:
+                return False
+            
+            other_album_id = audio_txxx_album_id.text[0]
+
+        if music.album_id != other_album_id:
+            logger.print_debug(f"{Color.YELLOW} CAMELDL: path collision: {path} {Color.RESET}")
+            return True
+        
+        return False
+        
+
     def url_to_music(self, url : str) -> Music | None:
         parsed = urlparse(url)
         params = parse_qs(parsed.query)
@@ -112,8 +161,13 @@ class CamelDL:
             artists.append(artist.get("name"))
 
         song = Song(
-            id, title, tracks[0].get("album").get("name"),
-            tracks[0].get("thumbnail")[0].get("url"), artists, len(tracks)
+            yt_id=id, 
+            title=title, 
+            album=tracks[0].get("album").get("name"),
+            album_cover=tracks[0].get("thumbnail")[0].get("url"), 
+            album_id=tracks[0].get("album").get("name").get("id"), 
+            artists=artists, 
+            track_count=len(tracks)
         )
 
         return song
@@ -123,11 +177,12 @@ class CamelDL:
         ids = self.__get_ids(search_results, filter)
         titles = self.__get_titles(search_results)
         albums = self.__get_album_names(search_results, filter)
+        albums_ids = self.__get_albums_ids(search_results, filter)
         album_covers = self.__get_album_covers(search_results)
         artists = self.__get_artists(search_results)
 
         MusicType = Album if filter == "albums" else Song
-        return [MusicType(ids[i], titles[i], albums[i], album_covers[i], artists[i]) for i in range(len(search_results))] 
+        return [MusicType(ids[i], titles[i], albums[i], album_covers[i], albums_ids[i], artists[i]) for i in range(len(search_results))] 
 
 
     def _execute_spotdl(self, music : Music, path : str, download_state : DownloadState) -> None:
@@ -141,13 +196,9 @@ class CamelDL:
             "--threads", str(settings.get_config("spotdl_threads")),
             "--ffmpeg", ffmpeg
         ]
-
-        browser = settings.get_config("browser")
-
+        
         if os.path.exists(settings.COOKIES_FILE):
-            args += []#["--cookie-file", str(settings.COOKIES_FILE)]
-        elif browser and browser != Browsers.none:
-            args += []#["--yt-dlp-args", f'"--cookies-from-browser {browser}"']
+            args += ["--cookie-file", str(settings.COOKIES_FILE)]
 
         args += ["--output", f"{path}{{title}}"]
 
@@ -162,24 +213,39 @@ class CamelDL:
         """Reads stdout and handles AudioProviderError if occurs"""
 
         process = download_state.process
-        if not process:
+        if not process or not process.stdout:
             return
 
         handle_error = False
-        while True:
-            if process.stdout is None:
+        for line in iter(process.stdout.readline, ""):
+            if not line:
                 continue
             
-            line = self._read_spotdl_line(download_state, path)
+            self._read_spotdl_line(line, download_state, path)
             handle_error = self._handle_possible_spotdl_error(line, handle_error, process, path)
 
-            if process.poll() is not None:
-                break
-        
         self._download_state_manager.manage_downloads(process, "")
+        logger.print_debug(f"{Color.YELLOW} CAMELDL: adding AlbumID metadata: {path}{Color.RESET}")
+        self._add_album_id_metadata(path, download_state.music.album_id)
+        logger.print_debug(f"{Color.YELLOW} CAMELDL: deleating {path}album_id.txt{Color.RESET}")
+        (Path(path) / "album_id.txt").unlink(missing_ok=True)
 
 
-    def _read_spotdl_line(self, download_state : DownloadState, path : str) -> str:
+    def _add_album_id_metadata(self, path : str, album_id : str) -> None:
+        folder = Path(path)
+        for file in folder.iterdir():
+            if not file.is_file() or file.suffix.lower() != ".mp3":
+                continue
+        
+            try:
+                audio = ID3(file)
+            except ID3NoHeaderError:
+                audio = ID3()
+
+            audio.add(TXXX(encoding=3, desc="AlbumID", text=album_id))
+            audio.save()
+
+    def _read_spotdl_line(self, line : str, download_state : DownloadState, path : str) -> str:
         """Reads a single line of SpotDL's output.
         Returns the read line"""
 
@@ -187,9 +253,6 @@ class CamelDL:
         if not process or not process.stdout:
             return ""
         
-        line = process.stdout.readline()
-
-        print("MANAGE DOWNLOADS")
         self._download_state_manager.manage_downloads(process, line)
 
         if line:
@@ -268,22 +331,30 @@ class CamelDL:
                 album_covers.append(album_covers_list[0]["url"])
 
         return album_covers
+    
+    def __get_albums_ids(self, search_results, filter : SearchFilter) -> list[str]:
+        if filter == "albums":
+            return [music.get("browseId", "") for music in search_results]
+        
+        return [music.get("album", {}).get("id", "") for music in search_results]
 
     def __get_artists(self, search_results) -> list[list[str]]:
         result = []
-        artists_lists = [music["artists"] for music in search_results]
+        artists_lists = [music.get("artists", []) for music in search_results]
 
         for artists in artists_lists:
-            result.append([artist["name"] for artist in artists])
+            result.append([artist.get("name", "") for artist in artists])
 
         return result
 
     def is_any_download_active(self) -> bool:
+        result = False
         for download in self.downloads:
             if not download.finished:
-                return True
+                logger.print_debug(f"{Color.YELLOW} CAMELDL: {download.music.title} hasnt finished downloading.{Color.RESET}")
+                result = True
         
-        return False
+        return result
 
     
     def cancel_all_downloads(self) -> None:

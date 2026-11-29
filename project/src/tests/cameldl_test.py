@@ -10,7 +10,7 @@ def test_cameldl() -> None:
     results = cameldl.make_full_search("Queen", TOTAL_DOWNLOADS)
 
     for i in range(TOTAL_DOWNLOADS):
-        cameldl.download(results["albums"][i], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests")
+        cameldl.download(results["albums"][i], "/run/media/adorian/KINGSTON/My Projects/Python projects/CamelDL2/downloading_tests", True)
 
     all_finished = None
     while all_finished is None or not all_finished:
