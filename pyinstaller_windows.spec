@@ -4,22 +4,25 @@ from PyInstaller.utils.hooks import collect_data_files
 datas = collect_data_files('ytmusicapi')
 datas += collect_data_files('spotdl')
 datas += [
-    ('src/ui/style.css', 'ui'),
-    ("bin/windows/spotdl_win", "bin/windows/spotdl_win")
+    ('project/src/ui/style.css', 'ui'),
+    ('project/bin/windows/spotdl_win', 'bin/spotdl_win'),
+    ('project/config.default.json', '.')
+
 ]
 
 binaries = [
-    ('bin/windows/yt-dlp_windows.exe', 'bin'),
-    ('bin/windows/ffmpeg_win.exe', 'bin'),
-    ('bin/windows/ffprobe_win.exe', 'bin')
+    ('project/bin/windows/yt-dlp_win.exe', 'bin'),
+    ('project/bin/windows/ffmpeg_win.exe', 'bin'),
+    ('project/bin/windows/ffprobe_win.exe', 'bin'),
+    ('project/bin/windows/deno_win.exe', 'bin')
 ]
 
 a = Analysis(
-    ['src/run.py'],
+    ['project/src/run.py'],
     pathex=[],
     binaries=binaries,
     datas=datas,
-    hiddenimports=['res_rc'],
+    hiddenimports=['res_rc', 'mutagen'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -45,7 +48,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon="res/images/cameldl_icon.ico"
+    icon="project/res/images/cameldl_icon.ico"
 )
 coll = COLLECT(
     exe,

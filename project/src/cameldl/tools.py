@@ -45,11 +45,18 @@ def bundled_bin(name : str) -> str:
     candidate = base / "bin" / os / name
     if candidate.exists():
         return str(candidate)
+    else:
+        candidate = base / "bin" / name
+    
+    if candidate.exists():
+        return str(candidate)
     
     found = shutil.which(name)
     if found:
         return found
 
+    print(base)
+    print(candidate)
     raise FileNotFoundError(f"{name} was not found")
 
 
@@ -80,10 +87,10 @@ def run_tool(args : list[str]) -> subprocess.Popen:
 
 
 if sys.platform == "win32":
-    yt_dlp = bundled_bin("yt-dlp_windows.exe")
+    yt_dlp = bundled_bin("yt-dlp_win.exe")
     ffmpeg = bundled_bin("ffmpeg_win.exe")
     spotdl = bundled_bin("spotdl_win/spotdl.exe")
-    deno = bundled_bin("deno.exe")
+    deno = bundled_bin("deno_win.exe")
 else:
     yt_dlp = bundled_bin("yt-dlp_linux")
     ffmpeg = bundled_bin("ffmpeg_linux")

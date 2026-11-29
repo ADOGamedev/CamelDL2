@@ -58,7 +58,11 @@ class Settings():
 
 
     def _resource_path(self, name : str) -> Path:
-        base = Path(getattr(sys, "_MEIPASS", Path(__file__)).resolve().parents[2])
+        meipass = getattr(sys, "_MEIPASS", None)
+        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+            base = Path(str(meipass))
+        else:
+            base = Path(__file__).resolve().parents[2]
 
         return base / name
 
