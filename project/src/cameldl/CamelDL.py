@@ -167,7 +167,7 @@ class CamelDL:
             album_cover=tracks[0].get("thumbnail")[0].get("url"), 
             album_id=tracks[0].get("album").get("name").get("id"), 
             artists=artists, 
-            track_count=len(tracks)
+            track_count=1
         )
 
         return song
