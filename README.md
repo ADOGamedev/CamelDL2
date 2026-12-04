@@ -1,6 +1,6 @@
 <img src="./project/res/images/cameldl_logo.png" alt="Logo" align="left" height="120"/> <br>
 
-# CAMEL DL <br> [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717.svg?logo=github)](https://github.com/ADOGamedev/CamelDL2) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0) [![Version](https://img.shields.io/badge/version-2.1-brightgreen.svg)](https://github.com/usuario/repositorio/releases) [![Status](https://img.shields.io/badge/status-in%20development-yellow)]()
+# CAMEL DL <br> [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717.svg?logo=github)](https://github.com/ADOGamedev/CamelDL2) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0) [![Version](https://img.shields.io/badge/version-2.1-brightgreen.svg)](https://github.com/ADOGamedev/CamelDL2/releases) [![Status](https://img.shields.io/badge/status-in%20development-yellow)]()
 
 <br>
 CamelDL is a simple Python application that allows you to download songs by pasting URLs or with a search query. It is user-friendly: just search and download.
