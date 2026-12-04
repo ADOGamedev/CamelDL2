@@ -104,7 +104,8 @@ class DownloadStateWidget(QFrame):
             self.progress_bar.setStyleSheet(self.style_sheet)
 
     def _on_cancel_button_clicked(self) -> None:
-        # self.download_state.kill()
+        if self.download_state:
+            self.download_state.kill()
         self.setParent(None)
         self.download_canceled.emit()
 

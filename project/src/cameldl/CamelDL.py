@@ -34,14 +34,14 @@ class CamelDL:
     def update_max_download_tasks(self, max_download_tasks : int) -> None:
         self._executor.shutdown(wait=True)
         self._executor = ThreadPoolExecutor(max_workers=max_download_tasks)
+        logger.print_debug(f"{Color.YELLOW} CAMELDL: updated max_download_tasks to {max_download_tasks}. {Color.RESET}")
 
 
-    def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album]]:
+    def make_full_search(self, query : str, limit=20) -> dict[str, list[Song | Album] | None]:
         """Searches albums and songs based on the query, and returns a dict containing
         all the songs and albums it found."""
 
-        results = {"songs": [],
-                   "albums": []}
+        results = {}
 
         results["songs"] = self.make_partial_search(query, "songs", limit)
         results["albums"] = self.make_partial_search(query, "albums", limit)
@@ -49,18 +49,21 @@ class CamelDL:
         return results
 
 
-    def make_partial_search(self, query : str, filter : SearchFilter, limit=20) -> list[Music]:
+    def make_partial_search(self, query : str, filter : SearchFilter, limit=20) -> list[Music] | None:
         """Searches either albums or song and returns a list containing the results"""
 
         search_results = self._ytmusic.search(query, filter=filter, limit=limit)
         search_results = search_results[:limit]
 
-        return self._music_list_from_search_results(search_results, filter)
+        try:
+            return self._music_list_from_search_results(search_results, filter)
+        except:
+            logger.print_debug(f"{Color.RED} CAMELDL: error searching {limit} {filter} with query \"{query}\". {Color.RESET}")
+            return None
 
 
     def download(self, music : Music, path : str, create_subfolder=True) -> DownloadState | None:
         """Adds download to the ThreadPoolExecutor."""
-
 
         path += "/"
         if create_subfolder:
@@ -121,6 +124,8 @@ class CamelDL:
         
 
     def url_to_music(self, url : str) -> Music | None:
+        """Converts a given URL into the corresponding Music object."""
+
         parsed = urlparse(url)
         params = parse_qs(parsed.query)
 
@@ -128,26 +133,52 @@ class CamelDL:
         list_id = params.get("list", [None])[0]
 
         if video_id:
-            watch_data = self._ytmusic.get_watch_playlist(videoId=video_id)
-            if not watch_data:
-                return None
-
-            return self._song_from_watch_data(video_id, watch_data)
+            return self._url_to_song(url, video_id)
 
         if list_id:
-            browse_id = self._ytmusic.get_album_browse_id(list_id)
-            if not browse_id:
-                return None
-
-            album_info = self._ytmusic.get_album(browse_id)
-            music = self._music_list_from_search_results([album_info], filter="albums")[0]
-            music.url = f"https://music.youtube.com/playlist?list={list_id}"
-            return music
+            return self._url_to_album(url, list_id)
 
         return None
 
+    def _url_to_song(self, song_url : str, video_id : str) -> Music | None:
+        """Returns a Song object corresponding to its URL."""
+
+        music = Song(video_id, "Unknown", "Unknown")
+        music.url = f"https://music.youtube.com/watch?v={video_id}"
+
+        watch_data = self._ytmusic.get_watch_playlist(videoId=video_id)
+        if not watch_data:
+            return music
+
+        try:
+            music = self._song_from_watch_data(video_id, watch_data)
+        except:
+            logger.print_debug(f"{Color.RED} CAMELDL: could not get watch data of \"{song_url}\". {Color.RESET}")
+
+        return music
+
+    def _url_to_album(self, album_url : str, list_id : str) -> Music | None:
+        """Returns an Album object corresponding to its URL."""
+
+        browse_id = self._ytmusic.get_album_browse_id(list_id)
+        if not browse_id:
+            return None
+
+        music = Album(browse_id, "Unknown", "Unknown")
+        music.url = f"https://music.youtube.com/playlist?list={list_id}"
+
+        album_info = self._ytmusic.get_album(browse_id)
+
+        try:
+            music = self._music_list_from_search_results([album_info], filter="albums")[0]
+        except:
+            logger.print_debug(f"{Color.RED} CAMELDL: could not get watch data of \"{album_url}\". {Color.RESET}")
+
+        return music
 
     def _song_from_watch_data(self, id : str, watch_data : dict) -> Song | None:
+        """Returns a Song object corresponding to ytmusicapi's watch data."""
+
         tracks = watch_data.get("tracks")
         if not tracks:
             return None
@@ -174,6 +205,8 @@ class CamelDL:
 
 
     def _music_list_from_search_results(self, search_results : list, filter : SearchFilter) -> list[Music]:
+        """Converts ytmusicapi's search results into a list of Music objects."""
+
         ids = self.__get_ids(search_results, filter)
         titles = self.__get_titles(search_results)
         albums = self.__get_album_names(search_results, filter)
@@ -187,6 +220,7 @@ class CamelDL:
 
     def _execute_spotdl(self, music : Music, path : str, download_state : DownloadState) -> None:
         """Uses subprocess to run spotdl with the url and output to path"""
+
         args = [
             spotdl,
             music.url,
@@ -232,6 +266,8 @@ class CamelDL:
 
 
     def _add_album_id_metadata(self, path : str, album_id : str) -> None:
+        """Adds a custom field in the metadata of each song to identify which album it belongs to."""
+
         folder = Path(path)
         for file in folder.iterdir():
             if not file.is_file() or file.suffix.lower() != ".mp3":
@@ -310,18 +346,20 @@ class CamelDL:
     def __get_titles(self, search_results) -> list[str]:
         """Returns a list with all the titles in search results"""
 
-        return [music["title"] for music in search_results]
+        return [music.get("title") for music in search_results]
         
 
     def __get_album_names(self, search_results, filter : SearchFilter) -> list[str]:
         """Returns a list with all the album names in search results"""
 
         if filter == "albums":
-            return [re.sub(r'[<>:"/\\|?*]', "", music["title"]) for music in search_results]
+            return [re.sub(r'[<>:"/\\|?*]', "", music.get("title")) for music in search_results]
         
-        return [re.sub(r'[<>:"/\\|?*]', "", music.get("album")["name"]) for music in search_results]
+        return [re.sub(r'[<>:"/\\|?*]', "", music.get("album").get("name")) for music in search_results]
 
     def __get_album_covers(self, search_results) -> list[str]:
+        """Returns a list with all the album covers' URLs in search results."""
+
         album_covers = []
 
         for music in search_results:
@@ -333,12 +371,16 @@ class CamelDL:
         return album_covers
     
     def __get_albums_ids(self, search_results, filter : SearchFilter) -> list[str]:
+        """Returns a list of all the album IDs in search results."""
+
         if filter == "albums":
             return [music.get("browseId", "") for music in search_results]
         
         return [music.get("album", {}).get("id", "") for music in search_results]
 
     def __get_artists(self, search_results) -> list[list[str]]:
+        """Returns a list of all the artist lists in search results."""
+
         result = []
         artists_lists = [music.get("artists", []) for music in search_results]
 

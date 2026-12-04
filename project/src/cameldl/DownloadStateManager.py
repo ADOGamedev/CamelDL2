@@ -1,3 +1,5 @@
+import psutil
+
 from cameldl.DownloadErrorManager import *
 from cameldl.music_classes import Music
 
@@ -26,10 +28,17 @@ class DownloadState:
             self.error_count = self.music.track_count - self.downloaded_songs
 
     def kill(self) -> None:
-        if self.process is not None:
-            self.process.kill()
-            
-        del self
+        logger.print_debug(f"{Color.MAGENTA} STATE MANAGER: about to kill process {self.music.title} {Color.RESET}")
+        proc = self.process
+        if proc is None or proc.poll() is not None:
+            return
+
+        logger.print_debug(f"{Color.MAGENTA} STATE MANAGER: killing process {self.music.title} {Color.RESET}")
+
+        children = psutil.Process(proc.pid).children(recursive=True)
+        for child in children:
+            child.terminate()
+
 
 
 class DownloadStateManager:

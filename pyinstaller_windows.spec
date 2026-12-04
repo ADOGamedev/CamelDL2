@@ -3,6 +3,9 @@ from PyInstaller.utils.hooks import collect_data_files
 
 datas = collect_data_files('ytmusicapi')
 datas += collect_data_files('spotdl')
+datas += collect_data_files('ssl')
+datas += collect_data_files('mutagen')
+datas += collect_data_files('psutil')
 datas += [
     ('project/src/ui/style.css', 'ui'),
     ('project/bin/windows/spotdl_win', 'bin/spotdl_win'),
@@ -14,7 +17,9 @@ binaries = [
     ('project/bin/windows/yt-dlp_win.exe', 'bin'),
     ('project/bin/windows/ffmpeg_win.exe', 'bin'),
     ('project/bin/windows/ffprobe_win.exe', 'bin'),
-    ('project/bin/windows/deno_win.exe', 'bin')
+    ('project/bin/windows/deno_win.exe', 'bin'),
+    ('project/bin/windows/libssl-3.dll', '.'),
+    ('project/bin/windows/libcrypto-3.dll', '.'),
 ]
 
 a = Analysis(
@@ -22,7 +27,7 @@ a = Analysis(
     pathex=[],
     binaries=binaries,
     datas=datas,
-    hiddenimports=['res_rc', 'mutagen'],
+    hiddenimports=['res_rc', 'mutagen', 'ssl', 'psutil'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -37,7 +42,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='CamelDL_v2.0',
+    name='CamelDL_v2.1',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -57,5 +62,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='CamelDL_v2.0',
+    name='CamelDL_v2.1',
 )
