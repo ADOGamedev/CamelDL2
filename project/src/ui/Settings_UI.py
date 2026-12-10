@@ -105,6 +105,17 @@ class SettingsWidget(QWidget):
             cookies=True
         )
 
+        h_layout = QHBoxLayout()
+        h_layout.setSpacing(20)
+
+        self.cookies_info_label = QLabel()
+        self._update_cookies_info_label()
+
+        self.cookies_update_timer = QTimer()
+        self.cookies_update_timer.setInterval(1000)
+        self.cookies_update_timer.timeout.connect(self._update_cookies_info_label)
+        self.cookies_update_timer.start()
+        
         clear_cookies_button = QPushButton("Clear cookies file")
         clear_cookies_button.setMinimumHeight(18)
         clear_cookies_button.setMaximumWidth(200)
@@ -113,7 +124,11 @@ class SettingsWidget(QWidget):
             QPushButton:pressed {border-radius: 8px;}
             """)
         clear_cookies_button.pressed.connect(self._on_clear_cookies_button_pressed)
-        self.main_layout.addWidget(clear_cookies_button)
+        
+        h_layout.addWidget(clear_cookies_button)
+        h_layout.addWidget(self.cookies_info_label)
+
+        self.main_layout.addLayout(h_layout)
 
         scroll_widget = QWidget()
         scroll_widget.setProperty("class", "scroll-widget")
@@ -128,6 +143,18 @@ class SettingsWidget(QWidget):
         
         self.setLayout(dummy_layout)
 
+
+    def _update_cookies_info_label(self) -> None:
+        cookies_path = Path(settings.COOKIES_FILE)
+        if cookies_path and cookies_path.is_file():
+            text = "Cookies file configured."
+            color = "#99ff99"
+        else:
+            text = "Cookies file not configured."
+            color = "#ff9999"
+
+        self.cookies_info_label.setText(text)
+        self.cookies_info_label.setStyleSheet(self.style_sheet + "QLabel {font-size: 12px; color:" + color + ";}")
 
     
     def _add_file_path_setting(self, title : str, info : str, placeholder : str, receiver, default="", cookies=False) -> None:
@@ -297,13 +324,13 @@ class SettingsWidget(QWidget):
     def _popup_cookies_error(self) -> bool:
         dlg = QMessageBox(self)
         dlg.setWindowTitle("Invalid cookies!")
-        dlg.setText("The cookies file you entered does not exist or it's broken. Discard cookie file?")
+        dlg.setText("The cookies file you entered does not exist or it's invalid. Discard cookie file?")
         dlg.setStandardButtons(QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Discard)
         dlg.setIcon(QMessageBox.Icon.Critical)
 
         button = dlg.exec()
 
-        return button == QMessageBox.StandardButton.Discard
+        return button == QMessageBox.StandardButton.Cancel
 
     def _popup_info(self, title="", text="") -> bool:
         dlg = QMessageBox(self)
@@ -395,12 +422,16 @@ class SettingsWidget(QWidget):
 
         if not self.valid_cookies:
             ignore_event = self._popup_cookies_error()
-            if ignore_event and self.cookies_line_edit:
-                self.cookies_line_edit.setText("")
-                self._on_select_cookies(self.cookies_line_edit, None)
-            if not ignore_event:
+            if ignore_event:
                 event.ignore()
                 return
+
+            self._on_clear_cookies_button_pressed()
+
+            if self.cookies_line_edit:
+                self.cookies_line_edit.setText("")
+                self._on_select_cookies(self.cookies_line_edit, None)
+
     
         settings.save_config()
         event.accept()

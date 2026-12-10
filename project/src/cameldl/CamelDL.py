@@ -261,7 +261,7 @@ class CamelDL:
         self._download_state_manager.manage_downloads(process, "")
         logger.print_debug(f"{Color.YELLOW} CAMELDL: adding AlbumID metadata: {path}{Color.RESET}")
         self._add_album_id_metadata(path, download_state.music.album_id)
-        logger.print_debug(f"{Color.YELLOW} CAMELDL: deleating {path}album_id.txt{Color.RESET}")
+        logger.print_debug(f"{Color.YELLOW} CAMELDL: deleting {path}album_id.txt{Color.RESET}")
         (Path(path) / "album_id.txt").unlink(missing_ok=True)
 
 

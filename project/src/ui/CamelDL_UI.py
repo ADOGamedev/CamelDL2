@@ -9,6 +9,8 @@ from PySide6.QtWidgets import *
 import ui.res_rc
 
 from cameldl.CamelDL import *
+from cameldl.tools import *
+
 from ui.DownloadState_UI import *
 from ui.Settings_UI import *
 from ui.Worker import *
@@ -131,6 +133,14 @@ class CamelDL_App(QMainWindow):
 
         self.setCentralWidget(dummy_widget)
 
+    def keyReleaseEvent(self, event) -> None:
+        if event.key() == Qt.Key.Key_F3:
+            if logger.debug:
+                logger.print_debug(f"{Color.BLUE} LOGGER: deactivating debug mode.{Color.RESET}")
+                logger.debug = False
+            else:
+                logger.debug = True
+                logger.print_debug(f"{Color.BLUE} LOGGER: activated debug mode.{Color.RESET}")
 
     def _on_downloads_states_button_pressed(self, checked : bool) -> None:
         if not checked:
